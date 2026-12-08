@@ -685,10 +685,20 @@ const bkUn=t=>{const x=atob(t),u=new Uint8Array(x.length);for(let i=0;i<x.length
 async function bkExport(){try{atoast('Đang tạo file…');
  const au={},ids=new Set();S.rows.forEach(r=>(r.am||[]).forEach(a=>ids.add(a.id)));
  for(const id of ids){try{const v=await amGet(id);if(v)au[id]={type:v.type,b64:bkB64(v.buf)}}catch(e){}}
- const bl=new Blob([JSON.stringify({app:'tkds',v:1,t:Date.now(),s:S,au})],{type:'application/json'}),a=document.createElement('a');
- a.href=URL.createObjectURL(bl);a.download='thong-ke-doanh-so-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(a.href),20000);atoast('Đã xuất file ('+(bl.size/1048576).toFixed(1)+' MB). Hãy lưu vào Tệp.',5000)
+ const name='thong-ke-doanh-so-'+new Date().toISOString().slice(0,10)+'.json',txt=JSON.stringify({app:'tkds',v:1,t:Date.now(),s:S,au});
+ bkDialog(name,txt,S.rows.length)
  }catch(e){atoast('Không xuất được: '+(e&&e.message||e),6000)}}
+function bkDialog(name,txt,n){let d=$('bkd');if(d)d.remove();d=document.createElement('div');d.id='bkd';
+ d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:98;display:flex;align-items:center;justify-content:center;padding:20px';
+ const mb=(new Blob([txt]).size/1048576).toFixed(2);
+ d.innerHTML=`<div style="background:var(--card,#fff);color:var(--tx,#111);border-radius:14px;padding:16px;width:100%;max-width:380px"><b>File sao lưu đã sẵn sàng</b><div style="color:var(--mu);font-size:13px;margin:6px 0 4px">${eA(name)} · ${mb} MB · ${n} dòng</div><div style="color:var(--mu);font-size:13px">Bấm Lưu / Chia sẻ rồi chọn <b>Lưu vào Tệp</b>.</div><button class="btn" id="bkgo">📤 Lưu / Chia sẻ</button><button class="btn s" id="bkcp">📋 Sao chép nội dung (dán vào ghi chú)</button><button class="btn s" id="bkx">Đóng</button></div>`;
+ document.body.appendChild(d);
+ const mk=()=>new Blob([txt],{type:'application/json;charset=utf-8'});
+ $('bkx').onclick=()=>d.remove();
+ $('bkcp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);atoast('Đã sao chép')}catch(e){atoast('Không sao chép được (file quá lớn hoặc bị chặn)',4000)}};
+ $('bkgo').onclick=async()=>{const f=new File([mk()],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});d.remove();return}}catch(e){if(e&&e.name=='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(mk());a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}}
 function bkImport(){$('bkfile').value='';$('bkfile').click()}
 $('bkfile').onchange=function(){const f=this.files[0];if(!f)return;
  f.text().then(async t=>{const o=JSON.parse(t);if(o.app!='tkds'||!o.s||!Array.isArray(o.s.rows))throw new Error('File không đúng định dạng');
