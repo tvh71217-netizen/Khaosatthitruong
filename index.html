@@ -47,7 +47,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .hdy{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:12px 4px;border:0;border-top:1px solid var(--bd);background:none;color:var(--tx);font:inherit;font-weight:600;text-align:left}.hdy:first-child{border-top:0}.hdy small{font-weight:400;color:var(--mu)}
 .pu{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s;padding:8px 0;border-top:1px solid var(--bd);scroll-margin-top:12px}.pu:first-child{border-top:0}
 .pu.drag{position:relative;z-index:5;transition:none;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.28);border-radius:10px;padding-left:6px;padding-right:6px;margin:0 -6px}
-.pu.done{opacity:.55}
+.pu.done{opacity:1}
 .pst{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--card);margin:-12px -12px 4px;padding:12px 12px 8px;border-radius:12px 12px 0 0;border-bottom:1px solid var(--bd)}
 .bar{height:6px;border-radius:3px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
 .pf{display:flex;gap:6px;margin-top:8px}.pf button{flex:1;padding:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font-size:14px}.pf button.on{background:var(--c3);border-color:var(--c3);color:#fff}
@@ -55,7 +55,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .dot{flex:0 0 10px;height:10px;border-radius:50%;background:var(--bd)}.dot.dang{background:var(--pri)}.dot.chua{background:var(--red)}
 .p1{display:flex;align-items:center;gap:8px}.p1 b{flex:1;min-width:0;word-break:break-word;font-size:16px}
 .pn{flex:0 0 26px;height:26px;border-radius:50%;background:var(--c3);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}.pn.done{background:var(--pri)}.pn.off{background:none;border:2px solid var(--bd)}
-.pm{display:flex;flex:0 0 auto}.pm button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;width:34px;height:34px;font-size:15px;margin-left:4px;padding:0}.pm button:disabled{opacity:.3}
+.pm{display:flex;flex:0 0 auto}.pm>button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;width:34px;height:34px;font-size:15px;margin-left:4px;padding:0}.pm>button:disabled{opacity:.3}
 .pa{display:flex;gap:10px;align-items:center;margin:8px 0 0 34px}.pb{flex:0 0 auto;padding:6px 14px;border:0;border-radius:8px;background:var(--pri);color:#fff;font-size:14px;font-weight:600}.pb.o{background:none;color:var(--c2);border:1px solid var(--bd)}
 .qf{animation:qf 1.6s ease}@keyframes qf{0%,60%{box-shadow:0 0 0 3px #f5a623;background-color:#ffe9b8}100%{box-shadow:none}}
 .sum{display:flex;justify-content:space-between;padding:6px 0}
@@ -72,6 +72,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .p2 .lk{margin-left:14px;padding:6px 14px;border:1px solid var(--bd);border-radius:8px;scroll-snap-align:end;white-space:nowrap}
 .pc{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}.pc .pb{text-align:center;white-space:nowrap}
 .pb.rec{background:var(--red);color:#fff;border:0;animation:rc 1.2s infinite}.pu>.am{margin-left:34px}
+.ps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ps::-webkit-scrollbar{display:none}
+.pm{flex:0 0 100%;min-width:0;display:flex;align-items:flex-start;gap:8px;scroll-snap-align:start}.pm>.pn{margin-top:12px}.pm>.pt{padding-top:14px}.pt b .dot{display:inline-block;width:10px;flex:none;margin-left:8px;vertical-align:middle;position:relative;top:-1px}.pm>.pc{align-self:center}.pt .pill{margin:4px 0 0}.pt{flex:1;min-width:0}.pt b{display:block;word-break:break-word;font-size:16px}
+.pa{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);margin-top:3px}.pa .lh1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps .lk{flex:0 0 auto;align-self:center;margin-left:14px;padding:6px 14px;border:1px solid var(--bd);border-radius:8px;scroll-snap-align:end;white-space:nowrap}
 .hide{display:none!important}.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}.mo.hide{display:none!important}.mb{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:400px}
 .t{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:13px;z-index:30;display:none}
 </style></head><body>
@@ -175,6 +179,7 @@ function render(){dvList();dvInfo();hist();hday();if(!$('p2').classList.contains
 /* ---- tab Thống kê: form ---- */
 function dvList(){$('dvl').innerHTML=U.map(u=>`<option value="${eA(u.dv)}" label="${eA(u.kenh+' · '+u.kv)}">`).join('')}
 const TT={dang:'Đang lấy hàng',chua:'Chưa lấy hàng'};
+const dotOf=t=>t=='dang'?'● ':'○ ';
 const pill=u=>u&&TT[u.tt]?`<span class="pill ${u.tt}">${TT[u.tt]}</span>`:'';
 let fU=null;
 function ttCol(){const v=$('tt').value;$('tt').style.color=v=='dang'?'var(--pri)':v=='chua'?'var(--red)':'var(--tx)';$('tt').style.fontWeight=v?'600':'400'}
@@ -288,11 +293,11 @@ function plan(){
  const secs=gs.map(p=>{const O=p.order,pd=O.filter(d=>pHas(d,PD)).length,ki=RG.indexOf(p.kv),vis=[],dn2=[];
   O.forEach((d,i)=>{pHas(d,PD)?dn2.push(i):vis.push(i)});pVisG[p.kv]=vis;nv+=vis.length;
   const rows=dn2.concat(vis).map((oi)=>{const d=O[oi],u=uOf(d),r=pHas(d,PD);
-   return `<div class="pu${r?' done':''}" data-u="${eA(d)}" data-kv="${eA(p.kv)}"><div class="p1"><span class="pn ${r?'done':''}">${r?'✓':(++num)}</span><b>${eA(d)}</b><div class="pc">${r?`<button class="pb o" onclick="ed('${r.id}')">Xem</button>`:`<button class="pb" onclick="pRep(${oi},${ki})">Nhập</button>`}${REC&&REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD?`<button class="pb rec" onclick="amP(${oi},${ki})">⏹ <span class="amt2">0:00</span></button>`:`<button class="pb o" onclick="amP(${oi},${ki})">🎙 Ghi âm</button>`}</div></div><div class="p2"${pq1==='rm:'+d?' data-rm="1"':''}><div class="pi"><span class="dot ${u.tt||''}" title="${eA(TT[u.tt]||'')}"></span><span class="lh1">${eA(u.lh||'Chưa có địa chỉ')}</span><span class="hint">‹</span></div><button class="lk" style="color:${pq1==='rm:'+d?'var(--red)':'var(--mu)'};font-weight:${pq1==='rm:'+d?'700':'400'};flex:0 0 auto" onclick="pRm(${oi},${ki})">${pq1==='rm:'+d?'Chạm lại để bỏ':'Bỏ'}</button></div>${r?amH(r):''}</div>`}).join('');
+   return `<div class="pu${r?' done':''}" data-u="${eA(d)}" data-kv="${eA(p.kv)}"><div class="ps"${pq1==='rm:'+d?' data-rm="1"':''}><div class="pm"><span class="pn ${r?'done':''}">${r?'✓':(++num)}</span><div class="pt"><b>${(i=>i<0?'':eA(d.slice(0,i+1)))(d.lastIndexOf(' '))}<span style="white-space:nowrap">${eA(d.slice(d.lastIndexOf(' ')+1))}${u.tt?`<span class="dot ${u.tt}" title="${eA(TT[u.tt]||'')}"></span>`:''}</span></b></div><div class="pc">${r?`<button class="pb o" onclick="ed('${r.id}')">Xem</button>`:`<button class="pb" onclick="pRep(${oi},${ki})">Nhập</button>`}${REC&&REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD?`<button class="pb rec" onclick="amP(${oi},${ki})">⏹ <span class="amt2">0:00</span></button>`:`<button class="pb o" onclick="amP(${oi},${ki})">🎙 Ghi âm</button>`}</div></div><button class="lk" style="color:${pq1==='rm:'+d?'var(--red)':'var(--mu)'};font-weight:${pq1==='rm:'+d?'700':'400'}" onclick="pRm(${oi},${ki})">${pq1==='rm:'+d?'Chạm lại để bỏ':'Bỏ'}</button></div>${r?amH(r):''}</div>`}).join('');
   return `<div class="card" style="padding:0;overflow:hidden"><div class="kv" style="background:${colOf(p.kv)}"><span>${eA(p.kv)}</span><span style="font-size:14px">${pd}/${O.length} đã báo cáo</span></div><div style="padding:4px 12px 12px"><div>${rows}</div>`+(rows?'':`<small style="display:block;padding:8px 0">${O.length?'Đã báo cáo xong tất cả đơn vị.':'Chưa có đơn vị nào trong khu vực này'}</small>`)+(O.length?`<button class="btn s" style="color:var(--red)" onclick="pClr(${ki})">${pq1==='clr:'+ki?'Chạm lại để xoá lịch trình':'Xoá lịch trình khu vực này'}</button>`:'')+`</div></div>`}).join('');
  if(nv>1)h+='<small style="display:block;color:var(--mu);margin:2px 12px 8px">Nhấn giữ một đơn vị rồi kéo lên/xuống để đổi thứ tự (trong cùng khu vực)</small>';
  if(AMERR)h+=`<small class="no" style="display:block;margin:0 12px 8px">${eA(AMERR)}</small>`;h+=secs||`<div class="card"><small>Chưa có đơn vị nào trong lịch trình này</small></div>`;
- $('plv').innerHTML=h;document.querySelectorAll('#plv .p2[data-rm]').forEach(e=>{e.scrollLeft=e.scrollWidth})}
+ $('plv').innerHTML=h;document.querySelectorAll('#plv .ps[data-rm]').forEach(e=>{e.scrollLeft=e.scrollWidth})}
 /* kéo thả: nhấn giữ một đơn vị rồi kéo lên/xuống */
 let DG=null,lastTouch=0;
 function pdPt(e){return e.touches&&e.touches[0]?e.touches[0]:(e.changedTouches&&e.changedTouches[0]?e.changedTouches[0]:e)}
