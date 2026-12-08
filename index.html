@@ -31,7 +31,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .row{border-top:1px solid var(--bd);padding:8px 0;display:flex;justify-content:space-between;gap:8px}
 .row small{color:var(--mu)}.ok{color:var(--pri)}.no{color:var(--red)}
 .row button{border:0;background:none;color:var(--mu);font-size:13px;padding:2px 6px}.row button.no{color:var(--red)}
-.kv{padding:8px 12px;font-weight:700;border-radius:10px 10px 0 0;color:#111;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.psec.drag{position:relative;z-index:5;transition:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.kv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;padding:8px 12px;font-weight:700;border-radius:10px 10px 0 0;color:#111;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .dv{color:#111;text-align:center;font-weight:700;padding:6px;margin-top:8px;scroll-margin-top:12px}
 .en{padding:8px 4px;border-top:1px solid var(--bd)}.dv+.en,.ui+.en{border-top:0}
 .ui{padding:6px 4px 0;font-size:13px;color:var(--mu);display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.ui .lh{white-space:pre-wrap;word-break:break-word;flex:1 1 150px}
@@ -284,9 +285,10 @@ function pDate(){pq1=null;PD=$('pd').value||ymd(Date.now());plan()}
 function pvSet(v){PV=v;pkR()}
 let PF=0,pVisG={};
 function pfSet(v){PF=v;plan()}
+function pGs(){const k=p=>p.pos!=null?p.pos:1000+RG.indexOf(p.kv);return PL.filter(x=>x.ngay==PD).sort((a,b)=>k(a)-k(b)||RG.indexOf(a.kv)-RG.indexOf(b.kv))}
 function plan(){
  $('pd').value=PD;
- const gs=PL.filter(x=>x.ngay==PD).sort((a,b)=>RG.indexOf(a.kv)-RG.indexOf(b.kv));
+ const gs=pGs();
  let tot=0,dn=0,ch=false;
  gs.forEach(p=>{const O=p.order.filter(d=>uOf(d));if(O.length!=p.order.length){p.order=O;ch=true}tot+=O.length;dn+=O.filter(d=>pHas(d,PD)).length});
  if(ch)persist();
@@ -296,18 +298,19 @@ function plan(){
   O.forEach((d,i)=>{pHas(d,PD)?dn2.push(i):vis.push(i)});pVisG[p.kv]=vis;nv+=vis.length;
   const rows=dn2.concat(vis).map((oi)=>{const d=O[oi],u=uOf(d),r=pHas(d,PD);
    return `<div class="pu${r?' done':''}" data-u="${eA(d)}" data-kv="${eA(p.kv)}"><div class="ps"${pq1==='rm:'+d?' data-rm="1"':''}><div class="pm"><span class="pn ${r?'done':''}">${r?'✓':(++num)}</span><div class="pt"><b>${(i=>i<0?'':eA(d.slice(0,i+1)))(d.lastIndexOf(' '))}<span style="white-space:nowrap">${eA(d.slice(d.lastIndexOf(' ')+1))}${u.tt?`<span class="dot ${u.tt}" title="${eA(TT[u.tt]||'')}"></span>`:''}</span></b></div><div class="pc">${r?`<button class="pb o" onclick="ed('${r.id}')">Xem</button>`:`<button class="pb" onclick="pRep(${oi},${ki})">Nhập</button>`}${REC&&REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD?`<button class="pb rec" onclick="amP(${oi},${ki})">⏹ <span class="amt2">0:00</span></button>`:`<button class="pb o" onclick="amP(${oi},${ki})">${MIC} Ghi âm</button>`}</div></div><button class="lk" style="color:${pq1==='rm:'+d?'var(--red)':'var(--mu)'};font-weight:${pq1==='rm:'+d?'700':'400'}" onclick="pRm(${oi},${ki})">${pq1==='rm:'+d?'Chạm lại để bỏ':'Bỏ'}</button></div>${r?amH(r):''}</div>`}).join('');
-  return `<div class="card" style="padding:0;overflow:hidden"><div class="kv" style="background:${colOf(p.kv)}"><span>${eA(p.kv)}</span><span style="font-size:14px">${pd}/${O.length} đã báo cáo</span></div><div style="padding:4px 12px 12px"><div>${rows}</div>`+(rows?'':`<small style="display:block;padding:8px 0">${O.length?'Đã báo cáo xong tất cả đơn vị.':'Chưa có đơn vị nào trong khu vực này'}</small>`)+(O.length?`<button class="btn s" style="color:var(--red)" onclick="pClr(${ki})">${pq1==='clr:'+ki?'Chạm lại để xoá lịch trình':'Xoá lịch trình khu vực này'}</button>`:'')+`</div></div>`}).join('');
- if(nv>1)h+='<small style="display:block;color:var(--mu);margin:2px 12px 8px">Nhấn giữ một đơn vị rồi kéo lên/xuống để đổi thứ tự (trong cùng khu vực)</small>';
+  return `<div class="card psec" data-sec="${eA(p.kv)}" style="padding:0;overflow:hidden"><div class="kv" style="background:${colOf(p.kv)}"><span>${eA(p.kv)}</span><span style="font-size:14px">${pd}/${O.length} đã báo cáo</span></div><div style="padding:4px 12px 12px"><div>${rows}</div>`+(rows?'':`<small style="display:block;padding:8px 0">${O.length?'Đã báo cáo xong tất cả đơn vị.':'Chưa có đơn vị nào trong khu vực này'}</small>`)+(O.length?`<button class="btn s" style="color:var(--red)" onclick="pClr(${ki})">${pq1==='clr:'+ki?'Chạm lại để xoá lịch trình':'Xoá lịch trình khu vực này'}</button>`:'')+`</div></div>`}).join('');
+ if(nv>1||gs.length>1)h+='<small style="display:block;color:var(--mu);margin:2px 12px 8px">Nhấn giữ một đơn vị rồi kéo lên/xuống để đổi thứ tự. Nhấn giữ tên khu vực rồi kéo để đổi khu vực đi trước/sau.</small>';
  if(AMERR)h+=`<small class="no" style="display:block;margin:0 12px 8px">${eA(AMERR)}</small>`;h+=secs||`<div class="card"><small>Chưa có đơn vị nào trong lịch trình này</small></div>`;
  $('plv').innerHTML=h;document.querySelectorAll('#plv .ps[data-rm]').forEach(e=>{e.scrollLeft=e.scrollWidth})}
 /* kéo thả: nhấn giữ một đơn vị rồi kéo lên/xuống */
 let DG=null,lastTouch=0;
 function pdPt(e){return e.touches&&e.touches[0]?e.touches[0]:(e.changedTouches&&e.changedTouches[0]?e.changedTouches[0]:e)}
 function pdStart(e){if(e.type=='mousedown'&&Date.now()-lastTouch<800)return;if(e.type=='touchstart')lastTouch=Date.now();
+ const hd=e.target.closest&&e.target.closest('#plv .kv');if(hd&&!e.target.closest('button')&&!(e.type=='mousedown'&&e.button)){const card=hd.closest('.psec');if(card){const t0=pdPt(e);DG={row:card,sec:true,x:t0.clientX,y:t0.clientY,cy:t0.clientY,on:false,timer:setTimeout(pdBegin,380)};return}}
  const row=e.target.closest&&e.target.closest('.pu');if(!row||row.classList.contains('done')||e.target.closest('button'))return;if(e.type=='mousedown'&&e.button)return;
  const t=pdPt(e);DG={row,x:t.clientX,y:t.clientY,cy:t.clientY,on:false,timer:setTimeout(pdBegin,380)}}
-function pdBegin(){if(!DG)return;const rows=[...document.querySelectorAll('#plv .pu')].filter(r=>r.dataset.kv==DG.row.dataset.kv&&!r.classList.contains('done'));DG.kv=DG.row.dataset.kv;DG.rows=rows;DG.from=rows.indexOf(DG.row);if(DG.from<0||rows.length<2){DG=null;return}
- DG.on=true;DG.to=DG.from;DG.sy=scrollY;DG.pos=rows.map(r=>{const b=r.getBoundingClientRect();return{t:b.top+scrollY,h:b.height}});
+function pdBegin(){if(!DG)return;const rows=DG.sec?[...document.querySelectorAll('#plv .psec')]:[...document.querySelectorAll('#plv .pu')].filter(r=>r.dataset.kv==DG.row.dataset.kv&&!r.classList.contains('done'));DG.kv=DG.sec?DG.row.dataset.sec:DG.row.dataset.kv;DG.rows=rows;DG.from=rows.indexOf(DG.row);if(DG.from<0||rows.length<2){DG=null;return}
+ DG.on=true;DG.to=DG.from;DG.sy=scrollY;DG.pos=rows.map(r=>{const b=r.getBoundingClientRect();return{t:b.top+scrollY,h:b.height+(DG.sec?(parseFloat(getComputedStyle(r).marginBottom)||0):0)}});
  DG.row.classList.add('drag');if(navigator.vibrate)navigator.vibrate(15);DG.iv=setInterval(()=>{if(!DG||!DG.on)return;const H=innerHeight;if(DG.cy<90)scrollBy(0,-14);else if(DG.cy>H-120)scrollBy(0,14);pdPos()},30);pdPos()}
 function pdPos(){if(!DG||!DG.on)return;const dy=(DG.cy+scrollY)-(DG.y+DG.sy),o=DG.pos[DG.from],c=o.t+o.h/2+dy,P=DG.pos;
  let to=DG.from;if(c<P[0].t)to=0;else if(c>=P[P.length-1].t+P[P.length-1].h)to=P.length-1;else for(let i=0;i<P.length;i++)if(c>=P[i].t&&c<P[i].t+P[i].h){to=i;break}
@@ -316,7 +319,8 @@ function pdMove(e){if(!DG)return;const t=pdPt(e);
  if(!DG.on){if(Math.abs(t.clientX-DG.x)>8||Math.abs(t.clientY-DG.y)>8){clearTimeout(DG.timer);DG=null}return}
  if(e.cancelable)e.preventDefault();DG.cy=t.clientY;pdPos()}
 function pdEnd(e){if(!DG)return;clearTimeout(DG.timer);const d=DG;DG=null;if(!d.on)return;clearInterval(d.iv);
- const p=pOf(d.kv),pv=pVisG[d.kv]||[];if(p&&d.to!=d.from&&d.from<pv.length){const seq=pv.map(i=>p.order[i]),m=seq.splice(d.from,1)[0];seq.splice(d.to,0,m);pv.forEach((oi,k)=>{p.order[oi]=seq[k]});persist()}plan()}
+ if(d.sec){if(d.to!=d.from){const ks=d.rows.map(r=>r.dataset.sec),m=ks.splice(d.from,1)[0];ks.splice(d.to,0,m);ks.forEach((k,n)=>{const q=PL.find(x=>x.ngay==PD&&x.kv==k);if(q)q.pos=n});persist()}plan();return}
+  const p=pOf(d.kv),pv=pVisG[d.kv]||[];if(p&&d.to!=d.from&&d.from<pv.length){const seq=pv.map(i=>p.order[i]),m=seq.splice(d.from,1)[0];seq.splice(d.to,0,m);pv.forEach((oi,k)=>{p.order[oi]=seq[k]});persist()}plan()}
 const PLV=$('plv');
 PLV.addEventListener('touchstart',pdStart,{passive:true});PLV.addEventListener('touchmove',pdMove,{passive:false});
 PLV.addEventListener('touchend',pdEnd);PLV.addEventListener('touchcancel',pdEnd);
