@@ -17,6 +17,7 @@ h1 button{border:1px solid var(--pri);background:var(--card);color:var(--pri);bo
 .seg{display:flex;gap:6px;padding:0 12px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .seg button{flex:0 0 auto;white-space:nowrap;padding:10px 14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:15px}
 .seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.seg button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.seg button.drag{position:relative;z-index:5;transition:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 12px 12px;padding:12px}
 label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
 input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
@@ -241,7 +242,28 @@ function hday(){const by={};DB.forEach(r=>{(by[r.ngay]=by[r.ngay]||[]).push(r)})
 /* ---- tab Tổng kết ---- */
 const EX=new Set();
 function tg(i){const u=U[i];if(!u)return;EX.has(u.dv)?EX.delete(u.dv):EX.add(u.dv);sum()}
-function vSel(i){VC=RG[i];sum()}
+function vSel(i){if(Date.now()-kdSup<600)return;VC=RG[i];sum()}
+/* kéo thả khu vực (tab Tổng kết): nhấn giữ rồi kéo trái/phải; thứ tự này cũng áp dụng cho file Excel */
+let KD=null,kdLast=0,kdSup=0;
+function kdStart(e){if(e.type=='mousedown'&&Date.now()-kdLast<800)return;if(e.type=='touchstart')kdLast=Date.now();
+ const b=e.target.closest&&e.target.closest('#kseg button');if(!b||(e.type=='mousedown'&&e.button))return;
+ const t=pdPt(e);KD={b,x:t.clientX,cx:t.clientX,y:t.clientY,on:false,timer:setTimeout(kdBegin,380)}}
+function kdBegin(){if(!KD)return;const sg=$('kseg'),bs=[...sg.children];KD.from=bs.indexOf(KD.b);if(KD.from<0||bs.length<2){KD=null;return}
+ const cr=sg.getBoundingClientRect();KD.bs=bs;KD.on=true;KD.to=KD.from;KD.sx=sg.scrollLeft;
+ KD.pos=bs.map(b=>{const r=b.getBoundingClientRect();return{l:r.left-cr.left+sg.scrollLeft,w:r.width+6}});
+ KD.b.classList.add('drag');if(navigator.vibrate)navigator.vibrate(15);
+ KD.iv=setInterval(()=>{if(!KD||!KD.on)return;const r=sg.getBoundingClientRect();if(KD.cx<r.left+50)sg.scrollLeft-=10;else if(KD.cx>r.right-50)sg.scrollLeft+=10;kdPos()},30);kdPos()}
+function kdPos(){if(!KD||!KD.on)return;const sg=$('kseg'),dx=(KD.cx+sg.scrollLeft)-(KD.x+KD.sx),o=KD.pos[KD.from],P=KD.pos,c=o.l+o.w/2+dx;
+ let to=KD.from;if(c<P[0].l)to=0;else if(c>=P[P.length-1].l+P[P.length-1].w)to=P.length-1;else for(let i=0;i<P.length;i++)if(c>=P[i].l&&c<P[i].l+P[i].w){to=i;break}
+ KD.to=to;KD.bs.forEach((b,i)=>{if(i==KD.from)b.style.transform='translateX('+dx+'px)';else b.style.transform=(to>KD.from&&i>KD.from&&i<=to)?'translateX('+(-o.w)+'px)':(to<KD.from&&i>=to&&i<KD.from)?'translateX('+o.w+'px)':''})}
+function kdMove(e){if(!KD)return;const t=pdPt(e);
+ if(!KD.on){if(Math.abs(t.clientX-KD.x)>8||Math.abs(t.clientY-KD.y)>8){clearTimeout(KD.timer);KD=null}return}
+ if(e.cancelable)e.preventDefault();KD.cx=t.clientX;kdPos()}
+function kdEnd(){if(!KD)return;clearTimeout(KD.timer);const d=KD;KD=null;if(!d.on)return;clearInterval(d.iv);kdSup=Date.now();
+ if(d.to!=d.from){const m=RG.splice(d.from,1)[0];RG.splice(d.to,0,m);persist()}sum()}
+const KSG=$('kseg');KSG.addEventListener('touchstart',kdStart,{passive:true});KSG.addEventListener('touchmove',kdMove,{passive:false});
+KSG.addEventListener('touchend',kdEnd);KSG.addEventListener('touchcancel',kdEnd);KSG.addEventListener('mousedown',kdStart);
+document.addEventListener('mousemove',kdMove);document.addEventListener('mouseup',kdEnd);KSG.addEventListener('contextmenu',e=>{if(KD)e.preventDefault()});
 const kcol=k=>PAL[Math.max(0,KS.indexOf(k))%PAL.length];
 let SM='ngay',SD='';
 function smSet(m){SM=m;sum()}
@@ -453,14 +475,17 @@ function xlsxFiles(){
  const hx=c=>'FF'+String(c).replace('#','').toUpperCase(),cl=i=>String.fromCharCode(65+i),
   x=t=>String(t==null?'':t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const rows=[['Khu vực','Kênh','Đơn vị','Tình trạng','Liên hệ','Ngày','Ghi chú']],st=[[1,1,1,1,1,1,1]],mg=[],NR=RG.length;
+ const GJ=[['Gò Vấp','Quận 12']],gps=[];/* khu vực gộp chung 1 nhóm khi xuất */
+ RG.forEach(v=>{const j=GJ.find(g=>g.includes(v)),ex=j&&gps.find(g=>g.j===j);if(ex)ex.vs.push(v);else gps.push({j,vs:[v]})});
+ gps.forEach(g=>{if(g.j)g.vs.sort((a,b)=>g.j.indexOf(a)-g.j.indexOf(b))});
  const ks=KS.concat(U.map(u=>u.kenh)).filter((k,i,a)=>a.indexOf(k)==i);
- RG.forEach((v,vi)=>{const r0=rows.length;ks.forEach(k=>U.filter(u=>u.kv==v&&u.kenh==k).forEach(u=>{
+ gps.forEach(g=>{const r0=rows.length,vi=RG.indexOf(g.vs[0]),lb=g.vs.join(' - ');g.vs.forEach(v=>ks.forEach(k=>U.filter(u=>u.kv==v&&u.kenh==k).forEach(u=>{
   DB.filter(r=>r.dv==u.dv).sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||'')||b.ts-a.ts).forEach(r=>{
-   rows.push([rows.length==r0?v:'',k,u.dv,TT[u.tt]||'',u.lh||'',D(r.ngay),r.gc||'']);st.push([5+vi,5+NR,2,u.tt=='dang'?6+NR:u.tt=='chua'?7+NR:5+NR,2,5+NR,2])})}));
+   rows.push([rows.length==r0?lb:'',k,u.dv,TT[u.tt]||'',u.lh||'',D(r.ngay),r.gc||'']);st.push([5+vi,5+NR,2,u.tt=='dang'?6+NR:u.tt=='chua'?7+NR:5+NR,2,5+NR,2])})})));
   if(rows.length-r0>1)mg.push(`<mergeCell ref="A${r0+1}:A${rows.length}"/>`)});
  if(rows.length<2)return null;
  const sd=rows.map((r,i)=>`<row r="${i+1}">`+r.map((v,j)=>v===''?`<c r="${cl(j)}${i+1}" s="${st[i][j]}"/>`:`<c r="${cl(j)}${i+1}" s="${st[i][j]}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`).join('')+'</row>').join('');
- const W=[13,9,28,14,34,11,60],NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+ const W=[16,9,28,14,34,11,60],NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
  const sheet=XH+`<worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData>${mg.length?`<mergeCells count="${mg.length}">${mg.join('')}</mergeCells>`:''}</worksheet>`;
  const xf=(f,fl,b,c)=>`<xf numFmtId="0" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${c?'horizontal="center" ':''}vertical="${c?'center':'top'}" wrapText="1"/></xf>`;
  const fo=(b,c)=>`<font>${b?'<b/>':''}<sz val="11"/>${c?`<color rgb="${c}"/>`:''}<name val="Calibri"/></font>`;
