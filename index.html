@@ -111,7 +111,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 </div>
 
 <div id="p3" class="hide">
-<div class="card"><label>Ngày đi thị trường</label><input id="pd" type="date" onchange="pDate()"><button class="btn s" onclick="pkOpen()">+ Thêm đơn vị</button></div>
+<div class="card"><label>Ngày đi thị trường</label><input id="pd" type="date" onchange="pDate()"><button class="btn s" onclick="pkOpen()">+ Thêm đơn vị</button><button class="btn s" onclick="mvOpen()">Dời lịch sang ngày khác</button></div>
 <div id="plv"></div>
 </div>
 
@@ -132,6 +132,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 <div class="g2"><button class="btn s" onclick="nuClose()">Huỷ</button><button class="btn" style="margin-top:6px" onclick="nuSave()">Lưu</button></div></div></div>
 <div id="km" class="mo hide" style="z-index:10" onclick="if(event.target===this)kmClose()"><div class="mb" style="max-height:85vh;overflow:auto"><b>Quản lý kênh</b><div id="kml" style="margin:8px 0"></div><div style="display:flex;gap:6px"><input id="kmn" placeholder="Tên kênh mới (VD: Tạp hóa)" style="flex:1"><button class="btn" style="margin-top:0;width:auto;padding:0 16px" onclick="kmAdd()">Thêm</button></div><button class="btn s" onclick="kmClose()">Đóng</button></div></div>
 <div id="kvm" class="mo hide" style="z-index:10" onclick="if(event.target===this)kvmClose()"><div class="mb" style="max-height:85vh;overflow:auto"><b>Quản lý khu vực</b><div id="kvml" style="margin:8px 0"></div><div style="display:flex;gap:6px"><input id="kvmn" placeholder="Tên khu vực mới (VD: Bình Thạnh)" style="flex:1"><button class="btn" style="margin-top:0;width:auto;padding:0 16px" onclick="kvmAdd()">Thêm</button></div><button class="btn s" onclick="kvmClose()">Đóng</button></div></div>
+<div id="mv" class="mo hide" onclick="if(event.target===this)mvClose()"><div class="mb" style="max-height:92vh;display:flex;flex-direction:column"><b>Dời lịch sang ngày khác</b><div style="color:var(--mu);font-size:13px;margin:4px 0">Chạm tên khu vực để chọn cả khu vực, hoặc chạm từng đơn vị. Đơn vị đã báo cáo thì không dời được.</div><label>Dời đến ngày</label><input id="mvd" type="date"><div id="mvl" style="overflow:auto;flex:1;margin-top:8px;max-height:50vh"></div><div class="g2"><button class="btn s" onclick="mvClose()">Huỷ</button><button class="btn" id="mvn" style="margin-top:6px" onclick="mvGo()">Dời</button></div></div></div>
 <div id="pk" class="mo hide" onclick="if(event.target===this)pkClose()"><div class="mb" style="max-height:92vh;display:flex;flex-direction:column"><b>Chọn đơn vị đi thị trường</b><div style="color:var(--mu);font-size:13px;margin:4px 0">Chọn khu vực (hoặc để Tất cả) rồi chạm theo thứ tự muốn đi. Sắp xếp lại sau bằng cách nhấn giữ rồi kéo.</div><select id="pkv" onchange="pvSet(this.value)" style="margin-bottom:8px"></select><input id="pkq" type="search" placeholder="🔍 Tìm đơn vị…" autocomplete="off" oninput="pq=this.value;pkR()"><div id="pkl" style="overflow:auto;flex:1;margin-top:8px;max-height:50vh"></div><div id="pkx"></div><div class="g2"><button class="btn s" onclick="pkClose()">Huỷ</button><button class="btn" id="pkn" style="margin-top:6px" onclick="pkGo()">Thêm</button></div></div></div>
 <div id="iv" class="mo hide" style="z-index:20;background:rgba(0,0,0,.85)" onclick="this.classList.add('hide')"><img id="ivi" alt="" style="max-width:100%;max-height:100%;border-radius:8px"></div>
 <div class="t" id="toast"></div>
@@ -298,7 +299,7 @@ function plan(){
   O.forEach((d,i)=>{pHas(d,PD)?dn2.push(i):vis.push(i)});pVisG[p.kv]=vis;nv+=vis.length;
   const rows=dn2.concat(vis).map((oi)=>{const d=O[oi],u=uOf(d),r=pHas(d,PD);
    return `<div class="pu${r?' done':''}" data-u="${eA(d)}" data-kv="${eA(p.kv)}"><div class="ps"${pq1==='rm:'+d?' data-rm="1"':''}><div class="pm"><span class="pn ${r?'done':''}">${r?'✓':(++num)}</span><div class="pt"><b>${(i=>i<0?'':eA(d.slice(0,i+1)))(d.lastIndexOf(' '))}<span style="white-space:nowrap">${eA(d.slice(d.lastIndexOf(' ')+1))}${u.tt?`<span class="dot ${u.tt}" title="${eA(TT[u.tt]||'')}"></span>`:''}</span></b></div><div class="pc">${r?`<button class="pb o" onclick="ed('${r.id}')">Xem</button>`:`<button class="pb" onclick="pRep(${oi},${ki})">Nhập</button>`}${REC&&REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD?`<button class="pb rec" onclick="amP(${oi},${ki})">⏹ <span class="amt2">0:00</span></button>`:`<button class="pb o" onclick="amP(${oi},${ki})">${MIC} Ghi âm</button>`}</div></div><button class="lk" style="color:${pq1==='rm:'+d?'var(--red)':'var(--mu)'};font-weight:${pq1==='rm:'+d?'700':'400'}" onclick="pRm(${oi},${ki})">${pq1==='rm:'+d?'Chạm lại để bỏ':'Bỏ'}</button></div>${r?amH(r):''}</div>`}).join('');
-  return `<div class="card psec" data-sec="${eA(p.kv)}" style="padding:0;overflow:hidden"><div class="kv" style="background:${colOf(p.kv)}"><span>${eA(p.kv)}</span><span style="font-size:14px">${pd}/${O.length} đã báo cáo</span></div><div style="padding:4px 12px 12px"><div>${rows}</div>`+(rows?'':`<small style="display:block;padding:8px 0">${O.length?'Đã báo cáo xong tất cả đơn vị.':'Chưa có đơn vị nào trong khu vực này'}</small>`)+(O.length?`<button class="btn s" style="color:var(--red)" onclick="pClr(${ki})">${pq1==='clr:'+ki?'Chạm lại để xoá lịch trình':'Xoá lịch trình khu vực này'}</button>`:'')+`</div></div>`}).join('');
+  return `<div class="card psec" data-sec="${eA(p.kv)}" style="padding:0;overflow:hidden"><div class="kv" style="background:${colOf(p.kv)}"><span>${eA(p.kv)}</span><span style="font-size:14px">${pd}/${O.length} đã báo cáo</span></div><div style="padding:4px 12px 12px"><div>${rows}</div>`+(rows?'':`<small style="display:block;padding:8px 0">${O.length?'Đã báo cáo xong tất cả đơn vị.':'Chưa có đơn vị nào trong khu vực này'}</small>`)+(O.length?`<button class="btn s" onclick="mvOpen(${ki})">Dời khu vực này sang ngày khác</button>`:'')+(O.length?`<button class="btn s" style="color:var(--red)" onclick="pClr(${ki})">${pq1==='clr:'+ki?'Chạm lại để xoá lịch trình':'Xoá lịch trình khu vực này'}</button>`:'')+`</div></div>`}).join('');
  if(nv>1||gs.length>1)h+='<small style="display:block;color:var(--mu);margin:2px 12px 8px">Nhấn giữ một đơn vị rồi kéo lên/xuống để đổi thứ tự. Nhấn giữ tên khu vực rồi kéo để đổi khu vực đi trước/sau.</small>';
  if(AMERR)h+=`<small class="no" style="display:block;margin:0 12px 8px">${eA(AMERR)}</small>`;h+=secs||`<div class="card"><small>Chưa có đơn vị nào trong lịch trình này</small></div>`;
  $('plv').innerHTML=h;document.querySelectorAll('#plv .ps[data-rm]').forEach(e=>{e.scrollLeft=e.scrollWidth})}
@@ -350,6 +351,37 @@ function pkNew(){const n=String(pq||'').trim().replace(/\s+/g,' ');if(!n)return;
  nuBack=()=>{$('dv').value=prev;dvInfo();tab(3);pkOpen(true)}}
 function pkT(i){const u=U[i];if(!u)return;const k=PK.indexOf(u.dv);k<0?PK.push(u.dv):PK.splice(k,1);pkR()}
 function pkGo(){if(!PK.length){pkClose();return}PK.forEach(d=>{const u=uOf(d);if(!u)return;let p=PL.find(x=>x.ngay==PD&&x.kv==u.kv);if(!p){p={id:String(Date.now())+Math.random().toString(36).slice(2,6),ngay:PD,kv:u.kv,order:[]};PL.push(p)}if(!p.order.includes(u.dv))p.order.push(u.dv)});persist();pkClose();plan()}
+
+/* ---- dời lịch sang ngày khác (một đơn vị, nhiều đơn vị hoặc cả khu vực) ---- */
+let MV=new Set();
+const mvBusy=d=>!!pHas(d,PD)||!!(REC&&REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD);
+function mvNext(){const t=new Date(PD+'T00:00:00');t.setDate(t.getDate()+1);return ymd(t)}
+function mvOpen(ki){MV=new Set();
+ if(ki!=null)pGs().forEach((p,gi)=>{if(p.kv==RG[ki])p.order.forEach((d,oi)=>{if(!mvBusy(d))MV.add(gi+':'+oi)})});
+ $('mvd').value=mvNext();mvR();$('mv').classList.remove('hide')}
+function mvClose(){$('mv').classList.add('hide')}
+function mvT(gi,oi){const k=gi+':'+oi;MV.has(k)?MV.delete(k):MV.add(k);mvR()}
+function mvKv(gi){const p=pGs()[gi];if(!p)return;const f=p.order.map((d,oi)=>[d,oi]).filter(([d])=>!mvBusy(d));if(!f.length)return;
+ const all=f.every(([d,oi])=>MV.has(gi+':'+oi));f.forEach(([d,oi])=>all?MV.delete(gi+':'+oi):MV.add(gi+':'+oi));mvR()}
+function mvR(){const gs=pGs();let n=0;
+ $('mvl').innerHTML=gs.map((p,gi)=>{if(!p.order.length)return'';
+  const free=p.order.filter(d=>!mvBusy(d)),all=free.length>0&&p.order.every((d,oi)=>mvBusy(d)||MV.has(gi+':'+oi));
+  return `<div style="border-top:1px solid var(--bd);padding:6px 0"><div class="row" style="border:0;padding:4px 0;align-items:center;cursor:pointer" onclick="mvKv(${gi})"><span class="pn ${all?'done':'off'}">${all?'✓':''}</span><b style="flex:1">${eA(p.kv)}</b><small>${free.length}/${p.order.length} đơn vị</small></div>`
+  +p.order.map((d,oi)=>{const b=mvBusy(d),on=!b&&MV.has(gi+':'+oi);if(on)n++;
+   return `<div class="row" style="border:0;padding:4px 0 4px 22px;align-items:center;${b?'opacity:.5':'cursor:pointer'}"${b?'':` onclick="mvT(${gi},${oi})"`}><span class="pn ${on?'done':'off'}">${on?'✓':''}</span><span style="flex:1;min-width:0;word-break:break-word">${eA(d)}</span>${b?'<small>đã báo cáo</small>':''}</div>`}).join('')+'</div>'}).join('')||'<small>Ngày này chưa có lịch trình để dời</small>';
+ $('mvn').textContent='Dời ('+n+')'}
+function mvGo(){const T=$('mvd').value;if(!T){toast('Chọn ngày muốn dời đến');return}
+ if(T==PD){toast('Hãy chọn một ngày khác ngày đang xem');return}
+ const mv=[];pGs().forEach((p,gi)=>p.order.forEach((d,oi)=>{if(MV.has(gi+':'+oi)&&!mvBusy(d))mv.push([p,d])}));
+ if(!mv.length){toast('Chưa chọn đơn vị nào');return}
+ const src=new Set();let nm=0,dup=0;
+ mv.forEach(([p,d])=>{src.add(p);let q=PL.find(x=>x.ngay==T&&x.kv==p.kv);
+  if(!q){q={id:String(Date.now())+Math.random().toString(36).slice(2,6),ngay:T,kv:p.kv,order:[]};PL.push(q)}
+  if(q.order.includes(d))dup++;else{q.order.push(d);nm++}
+  p.order=p.order.filter(x=>x!=d)});
+ PL=PL.filter(x=>!(src.has(x)&&!x.order.length));
+ persist();mvClose();pq1=null;plan();
+ toast('Đã dời '+(nm+dup)+' đơn vị sang '+D(T)+(dup?' ('+dup+' đơn vị đã có sẵn ở ngày đó)':''),3500)}
 
 function iv(s){$('ivi').src=s;$('iv').classList.remove('hide')}
 
