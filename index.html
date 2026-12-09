@@ -93,13 +93,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 <label>Ngày khảo sát</label><input id="ngay" type="date">
 <label>Ghi chú</label><textarea id="gc" rows="3" placeholder="Giá bán, đối thủ, nhu cầu nhập hàng"></textarea>
 <label>Ảnh hiện trường (không bắt buộc)</label><div class="ph" id="ph"></div>
-<label>Ghi âm (không bắt buộc)</label><div id="amf"></div>
+<label>Ghi âm (lưu riêng)</label><div id="amf"></div>
 <small id="gh" class="no" style="display:block;margin-top:6px"></small>
 <button class="btn" id="save" onclick="save()">Thêm</button>
 <button class="btn s hide" id="cancel" onclick="cancelEdit()">Huỷ sửa</button>
 <button class="btn s hide" id="delu" style="color:var(--red);border-color:var(--red)" onclick="uDelHere()">Xoá hoàn toàn đơn vị này</button>
 </div>
-<div class="card"><b>Vừa nhập</b><div id="hl"></div></div>
 <div class="card"><b>Lịch sử theo ngày</b><div id="hd" style="margin-top:6px"></div></div>
 </div>
 
@@ -138,7 +137,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 <div class="t" id="toast"></div>
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="bkfile" accept=".json,application/json" hidden>
-<input type="file" id="amfile" accept="audio/*,.m4a,.mp3,.wav,.aac,.caf" hidden>
 
 <script>
 const $=i=>document.getElementById(i);
@@ -159,7 +157,7 @@ let PL=LS('kstt_p',[]);if(!Array.isArray(PL))PL=[];PL=PL.filter(p=>p&&p.ngay&&p.
 DB=DB.map(x=>{if(x.dv==null){x.dv=x.ten||'';delete x.ten}if(!x.ngay)x.ngay=ymd(x.ts||Date.now());if(!Array.isArray(x.anh))x.anh=[];x.gc=x.gc||'';x.id=String(x.id||Date.now()+Math.random());
  if(x.kenh!=null||x.kv!=null){const k=x.kenh||KS[0],v=x.kv||'Chưa rõ';if(KS.indexOf(k)<0)KS.push(k);if(RG.indexOf(v)<0)RG.push(v);if(!U.some(u=>u.dv.toLowerCase()==x.dv.toLowerCase()))U.push({dv:x.dv,kenh:k,kv:v});delete x.kenh;delete x.kv}return x}).filter(x=>x.dv);
 U=U.filter(u=>u&&u.dv);U.forEach(u=>{if(KS.indexOf(u.kenh)<0)u.kenh=KS[0];if(RG.indexOf(u.kv)<0)u.kv=RG[0]});
-function persist(){try{localStorage.setItem('kstt',JSON.stringify(DB));localStorage.setItem('kstt_u',JSON.stringify(U));localStorage.setItem('kstt_k',JSON.stringify(KS));localStorage.setItem('kstt_r',JSON.stringify(RG));localStorage.setItem('kstt_p',JSON.stringify(PL))}catch(e){toast('Bộ nhớ đầy, hãy xoá bớt ảnh')}dszShow();amGC()}
+function persist(){try{localStorage.setItem('kstt',JSON.stringify(DB));localStorage.setItem('kstt_u',JSON.stringify(U));localStorage.setItem('kstt_k',JSON.stringify(KS));localStorage.setItem('kstt_r',JSON.stringify(RG));localStorage.setItem('kstt_p',JSON.stringify(PL));localStorage.setItem('kstt_a',JSON.stringify(AR))}catch(e){toast('Bộ nhớ đầy, hãy xoá bớt ảnh')}dszShow();amGC()}
 function dszShow(){const e=$('dsz');if(!e)return;try{const b=['kstt','kstt_u','kstt_k','kstt_r','kstt_p'].reduce((a,k)=>a+new Blob([localStorage.getItem(k)||'']).size,0),kb=b/1024,t=kb>=1024?(kb/1024).toFixed(2)+' MB':kb.toFixed(1)+' KB',np=DB.reduce((a,r)=>a+(r.anh||[]).length,0);e.textContent='Dữ liệu: '+t+' · '+DB.length+' lượt · '+np+' ảnh · ~'+(b/5242880*100).toFixed(1)+'% bộ nhớ'}catch(x){}}
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
@@ -177,7 +175,7 @@ let PD=ymd(Date.now()),PV='';
 const SL=['Mặt tiền','Kệ hàng','Khác'];
 function tab(n){[1,2,3].forEach(i=>{$('t'+i).classList.toggle('on',n==i);$('p'+i).classList.toggle('hide',n!=i)});render()}
 function tb(n){back=0;tab(n)}
-function render(){dvList();dvInfo();hist();hday();if(!$('p2').classList.contains('hide'))sum();if(!$('p3').classList.contains('hide'))plan()}
+function render(){dvList();dvInfo();hday();if(!$('p2').classList.contains('hide'))sum();if(!$('p3').classList.contains('hide'))plan()}
 
 /* ---- tab Thống kê: form ---- */
 function dvList(){$('dvl').innerHTML=U.map(u=>`<option value="${eA(u.dv)}" label="${eA(u.kenh+' · '+u.kv)}">`).join('')}
@@ -192,7 +190,7 @@ function dvInfo(){const u=uOf($('dv').value),e=$('dvi');$('delu').classList.togg
 function photos(){$('ph').innerHTML=SL.map((s,i)=>`<div class="slot" data-i="${i}">${cur.anh[i]?`<img src="${cur.anh[i]}" alt="${s}"><em>${s}</em>`:s+'<br>+'}</div>`).join('');
  document.querySelectorAll('#ph .slot').forEach(b=>b.onclick=()=>{slot=+b.dataset.i;$('file').value='';$('file').click()});amForm()}
 $('file').onchange=function(){const f=this.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cur.anh[slot]=c.toDataURL('image/jpeg',.6);photos()};im.src=rd.result};rd.readAsDataURL(f)};
-function reset(){amAbort();edit=null;dq=null;fU=null;$('dv').value='';$('lh').value='';$('tt').value='';ttCol();$('ngay').value=ymd(Date.now());$('gc').value='';cur={anh:[null,null,null]};photos();$('gh').textContent='';$('save').textContent='Thêm';$('cancel').classList.add('hide');$('cancel').textContent='Huỷ sửa';dvInfo();amGC()}
+function reset(){edit=null;dq=null;fU=null;$('dv').value='';$('lh').value='';$('tt').value='';ttCol();$('ngay').value=ymd(Date.now());$('gc').value='';cur={anh:[null,null,null]};photos();$('gh').textContent='';$('save').textContent='Thêm';$('cancel').classList.add('hide');$('cancel').textContent='Huỷ sửa';dvInfo();amGC()}
 let SV=null;
 const lhN=v=>String(v||'').trim();
 function svNo(){SV=null;$('sv').classList.add('hide')}
@@ -201,7 +199,7 @@ function svGo(k){const x=SV;svNo();if(!x)return;
   else{$('lh').value='';$('tt').value='';fU=null;nuOpen(undefined,()=>save(true));if(KS.indexOf(x.o.kenh)>-1)$('nuK').value=x.o.kenh;if(RG.indexOf(x.o.kv)>-1)$('nuV').value=x.o.kv}}
  else doSave(x.u,k==1)}
 function renU(u,n,lh,tt){const o=u.dv;u.dv=n;u.lh=lh;u.tt=tt;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});DB.forEach(r=>{if(r.dv==o)r.dv=n});fU=n}
-function save(force){if(REC){toast('Hãy bấm Dừng ghi âm trước khi lưu');return}const dv=$('dv').value.trim(),ngay=$('ngay').value,g=$('gh');
+function save(force){const dv=$('dv').value.trim(),ngay=$('ngay').value,g=$('gh');
  if(!dv){g.textContent='Nhập tên đơn vị';$('dv').focus();return}
  if(!ngay){g.textContent='Chọn ngày khảo sát';return}
  const u=uOf(dv);
@@ -217,18 +215,16 @@ function save(force){if(REC){toast('Hãy bấm Dừng ghi âm trước khi lưu'
 function doSave(u,upd){const ngay=$('ngay').value,g=$('gh');
  g.textContent='';if(upd){const n=$('dv').value.trim();if(n&&n!==u.dv&&n.toLowerCase()==u.dv.toLowerCase())renU(u,n,lhN($('lh').value),$('tt').value);else{u.lh=lhN($('lh').value);u.tt=$('tt').value}}
  else{$('lh').value=u.lh||'';$('tt').value=u.tt||'';ttCol()}
- if(back==2&&!edit&&!$('gc').value.trim()&&!cur.anh.some(Boolean)&&!(cur.am||[]).length){back=0;persist();reset();render();toast('Chưa ghi gì nên chưa tính là đã báo cáo');goPlan(u.dv);return}
- const r={id:edit||String(Date.now()),ts:Date.now(),dv:u.dv,ngay,gc:$('gc').value.trim(),anh:cur.anh.filter(Boolean),am:(cur.am||[]).slice()};
+ if(back==2&&!edit&&!$('gc').value.trim()&&!cur.anh.some(Boolean)){back=0;persist();reset();render();toast('Chưa ghi gì nên chưa tính là đã báo cáo');goPlan(u.dv);return}
+ const r={id:edit||String(Date.now()),ts:Date.now(),dv:u.dv,ngay,gc:$('gc').value.trim(),anh:cur.anh.filter(Boolean),am:((DB.find(x=>x.id==edit)||{}).am||[]).slice()};
  if(edit){const o=DB.find(x=>x.id==edit);if(o)r.ts=o.ts;DB=DB.map(x=>x.id==edit?r:x)}else DB.unshift(r);
  if(r.gc||r.anh.length||r.am.length){let pl=PL.find(x=>x.ngay==ngay&&x.kv==u.kv);if(!pl){pl={id:String(Date.now()),ngay,kv:u.kv,order:[]};PL.push(pl)}if(!pl.order.includes(u.dv))pl.order.push(u.dv)}
  const bk=back;back=0;persist();reset();render();toast('Đã lưu');if(bk==1)goSum(u.dv);else if(bk==2)goPlan(u.dv)}
 function goSum(n){SM='kv';const u=uOf(n);if(u)VC=u.kv;tab(2);scrollTo(0,0);const el=[...document.querySelectorAll('#sumv .un')].find(e=>e.dataset.u==n);if(el)setTimeout(()=>{el.scrollIntoView({block:'start'});el.classList.remove('qf');void el.offsetWidth;el.classList.add('qf')},50)}
 function cancelEdit(){const n=$('dv').value.trim(),bk=back;back=0;reset();if(bk==1&&uOf(n))goSum(n);else if(bk==2)goPlan(n)}
 let back=0;
-function ed(id){const r=DB.find(x=>x.id==id);if(!r)return;amAbort();back=!$('p2').classList.contains('hide')?1:!$('p3').classList.contains('hide')?2:0;tab(1);edit=id;dq=null;cur={anh:[null,null,null]};(r.anh||[]).slice(0,3).forEach((a,i)=>cur.anh[i]=a);cur.am=(r.am||[]).slice();const eu=uOf(r.dv)||{};fU=r.dv;$('dv').value=r.dv;$('lh').value=eu.lh||'';$('tt').value=eu.tt||'';ttCol();$('ngay').value=r.ngay;$('gc').value=r.gc||'';photos();$('save').textContent='Lưu';$('cancel').textContent='Huỷ sửa';$('cancel').classList.remove('hide');dvInfo();scrollTo(0,0)}
+function ed(id){const r=DB.find(x=>x.id==id);if(!r)return;back=!$('p2').classList.contains('hide')?1:!$('p3').classList.contains('hide')?2:0;tab(1);edit=id;dq=null;cur={anh:[null,null,null]};(r.anh||[]).slice(0,3).forEach((a,i)=>cur.anh[i]=a);const eu=uOf(r.dv)||{};fU=r.dv;$('dv').value=r.dv;$('lh').value=eu.lh||'';$('tt').value=eu.tt||'';ttCol();$('ngay').value=r.ngay;$('gc').value=r.gc||'';photos();$('save').textContent='Lưu';$('cancel').textContent='Huỷ sửa';$('cancel').classList.remove('hide');dvInfo();scrollTo(0,0)}
 function del(id){if(dq!==id){dq=id;render();return}DB=DB.filter(x=>x.id!=id);dq=null;if(edit==id){reset();back=0}persist();render();toast('Đã xoá')}
-function hist(){const L=DB.slice().sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||'')||b.ts-a.ts).slice(0,10);
- $('hl').innerHTML=L.map(r=>{const u=uOf(r.dv)||{kenh:'?',kv:'?'};return `<div class="row"><div style="min-width:0"><b>${eA(r.dv)}</b> <small>· ${eA(u.kenh)} · ${eA(u.kv)}</small>${pill(u)}<br><small>${D(r.ngay)}${(r.anh||[]).length?' · 📷 '+r.anh.length:''}${(r.am||[]).length?' · '+MIC+' '+r.am.length:''}</small>${r.gc?`<div class="gt" style="font-size:14px">${eA(r.gc)}</div>`:''}${amH(r)}</div><div style="flex:0 0 auto;display:flex;align-items:flex-start"><button onclick="ed('${r.id}')">Sửa</button><button class="no" onclick="del('${r.id}')">${dq===r.id?'Chạm lại để xoá':'Xoá'}</button></div></div>`}).join('')||'<small>Chưa có khảo sát nào</small>'}
 
 /* ---- lịch sử theo ngày (cuối tab Thống kê) ---- */
 let HX=new Set(),HM=10,hinit=false;
@@ -477,7 +473,7 @@ function xlsxFiles(){
   ['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet]]}
 function dlFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Đã xuất file '+name)}
 function exportXlsx(){const f=xlsxFiles();if(!f){toast('Chưa có dữ liệu để xuất');return}
- const blob=new Blob(zipParts(f),{type:XM}),name='Tong_ket_khao_sat_'+ymd(Date.now())+'.xlsx';
+ const blob=new Blob(zipParts(f),{type:XM}),name=(()=>{const n=new Date(),s='\u2215';return 'Thị trường '+p2(n.getDate())+s+p2(n.getMonth()+1)+s+String(n.getFullYear()).slice(2)+'.xlsx'})();
  try{const fl=new File([blob],name,{type:XM});if(navigator.canShare&&navigator.canShare({files:[fl]})){navigator.share({files:[fl]}).then(()=>toast('Đã xuất file '+name),e=>{if(!e||e.name!=='AbortError')dlFile(blob,name)});return}}catch(e){}
  dlFile(blob,name)}
 
@@ -518,20 +514,20 @@ function impGo(){impPrev();if(!IMP.length){toast('Chưa có dữ liệu để nh
  toast('Đã nhập '+nu+' đơn vị mới'+(up?', cập nhật '+up:'')+', '+nl+' lượt khảo sát')}
 
 /* ---- ghi âm (lưu trong IndexedDB, mỗi lượt khảo sát giữ danh sách r.am=[{id,dur}]) ---- */
-let REC=null,AU=null,_adb=null,AMP=null,PEND=new Set(),AMERR='';
+let AR=LS('kstt_a',[]),REC=null,AU=null,_adb=null,AMP=null,PEND=new Set(),AMERR='';
 const amPR=()=>{if(!$('p3').classList.contains('hide'))plan()};
 const fmtT=t=>{t=Math.round(t||0);return t>0?' · '+Math.floor(t/60)+':'+p2(t%60):''};
 function amDB(){return _adb||(_adb=new Promise((ok,no)=>{try{const q=indexedDB.open('kstt_am',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}}))}
 function amTx(m,fn){return amDB().then(db=>new Promise((ok,no)=>{const t=db.transaction('a',m),r=fn(t.objectStore('a'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}))}
 const amPut=(id,v)=>amTx('readwrite',s=>s.put(v,id)),amGet=id=>amTx('readonly',s=>s.get(id)),amDel=id=>amTx('readwrite',s=>s.delete(id)),amKeys=()=>amTx('readonly',s=>s.getAllKeys());
-function amGC(){amKeys().then(ks=>{const u=new Set();DB.forEach(r=>(r.am||[]).forEach(a=>u.add(a.id)));(cur.am||[]).forEach(a=>u.add(a.id));if(REC)u.add(REC.id);PEND.forEach(x=>u.add(x));(ks||[]).forEach(k=>{if(!u.has(k))amDel(k)})}).catch(()=>{})}
-const amBtn=(a,i)=>`<button class="ab" data-id="${eA(a.id)}" onclick="amPlay('${eA(a.id)}',this)">▶ Ghi âm ${i+1}${fmtT(a.dur)}</button>`;
+function amGC(){amKeys().then(ks=>{const u=new Set();DB.forEach(r=>(r.am||[]).forEach(a=>u.add(a.id)));AR.forEach(a=>u.add(a.id));if(REC)u.add(REC.id);PEND.forEach(x=>u.add(x));(ks||[]).forEach(k=>{if(!u.has(k))amDel(k)})}).catch(()=>{})}
+const amBtn=(a,i)=>`<button class="ab" data-id="${eA(a.id)}" onclick="amPlay('${eA(a.id)}',this)">▶ Ghi âm ${i+1}${fmtT(a.dur)}${a.ts?' · '+(d=>p2(d.getHours())+':'+p2(d.getMinutes())+' '+p2(d.getDate())+'/'+p2(d.getMonth()+1))(new Date(a.ts)):''}</button>`;
 function amH(r){const L=r.am||[];return L.length?`<div class="am">${L.map(amBtn).join('')}</div>`:''}
-function amForm(){const e=$('amf');if(!e)return;const L=cur.am||[];
+function amForm(){const e=$('amf');if(!e)return;const L=AR;
  e.innerHTML=L.map((a,i)=>`<div class="ar">${amBtn(a,i)}<button class="ax" onclick="amRm(${i})">Xoá</button></div>`).join('')+
-  (REC?`<button class="btn rec" onclick="amStop()">⏹ Dừng ghi âm · <span id="amt">0:00</span></button>`:`<button class="btn s" onclick="amStart()">${MIC} Ghi âm mới</button>`)+(AMERR?`<small class="no" style="display:block;margin-top:6px">${eA(AMERR)}</small>`:'')+(REC?'':`<button class="btn s" onclick="amPick()">📁 Chọn file ghi âm có sẵn</button>`)}
+  (REC?`<button class="btn rec" onclick="amStop()">⏹ Dừng ghi âm · <span id="amt">0:00</span></button>`:`<button class="btn s" onclick="amStart()">${MIC} Ghi âm mới</button>`)+(AMERR?`<small class="no" style="display:block;margin-top:6px">${eA(AMERR)}</small>`:'')}
 async function amStart(pl){if(REC)return;AMP=pl||null;
- if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){amFail('App đang mở file này không cho truy cập micro (thiếu getUserMedia'+(window.isSecureContext?'':', trang không ở chế độ https')+'). Hãy dùng nút Chọn file ghi âm, hoặc mở file bằng Safari (lưu ý dữ liệu trong Safari tách riêng với app này).');return}
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){amFail('App đang mở file này không cho truy cập micro (thiếu getUserMedia'+(window.isSecureContext?'':', trang không ở chế độ https')+'). Hãy mở file bằng Safari (lưu ý dữ liệu trong Safari tách riêng với app này).');return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});
   const R={st,ch:[],t0:Date.now(),id:'a'+Date.now()+Math.random().toString(36).slice(2,6),keep:true,plan:AMP};let mr;
   if(window.MediaRecorder){const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
@@ -551,9 +547,8 @@ function amWav(st,R){const AC=window.AudioContext||window.webkitAudioContext;if(
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   let off=44;bufs.forEach(b=>{for(let i=0;i<b.length;i++){const x=Math.max(-1,Math.min(1,b[i]));v.setInt16(off,x<0?x*32768:x*32767,true);off+=2}});
   R.ch=[new Blob([buf],{type:'audio/wav'})];if(this.onstop)this.onstop()}}}
-function amMsg(e){const n=e&&e.name;return n=='NotAllowedError'||n=='SecurityError'?'Micro bị chặn. Vào Cài đặt iPhone → mục của app đang mở file → bật Micro. Nếu không có mục Micro thì app này không cho ghi âm: hãy mở file bằng Safari hoặc dùng nút Chọn file ghi âm.':n=='NotFoundError'?'Không tìm thấy micro.':n=='NotReadableError'?'Micro đang được app khác dùng.':'Lỗi micro: '+(n||e)}
+function amMsg(e){const n=e&&e.name;return n=='NotAllowedError'||n=='SecurityError'?'Micro bị chặn. Vào Cài đặt iPhone → mục của app đang mở file → bật Micro. Nếu không có mục Micro thì app này không cho ghi âm: hãy mở file bằng Safari.':n=='NotFoundError'?'Không tìm thấy micro.':n=='NotReadableError'?'Micro đang được app khác dùng.':'Lỗi micro: '+(n||e)}
 function amFail(m){AMERR=m;amForm();amPR();toast(m,7000)}
-function amPick(){AMP=null;$('amfile').value='';$('amfile').click()}
 function amStop(){if(REC&&REC.mr.state!='inactive')REC.mr.stop()}
 function amAbort(){if(REC){REC.keep=false;try{REC.mr.stop()}catch(e){amDone(REC)}}}
 function amDone(R){clearInterval(R.iv);try{R.st.getTracks().forEach(t=>t.stop())}catch(e){}if(REC===R)REC=null;
@@ -562,14 +557,12 @@ function amDone(R){clearInterval(R.iv);try{R.st.getTracks().forEach(t=>t.stop())
  amSave(b,(Date.now()-R.t0)/1000,R.plan)}
 function amSave(b,dur,pl){const id='a'+Date.now()+Math.random().toString(36).slice(2,6),d=Math.round(dur||0);PEND.add(id);
  if(pl){b.arrayBuffer().then(buf=>amPut(id,{buf,type:b.type})).then(()=>{PEND.delete(id);let r=DB.filter(x=>x.dv==pl.dv&&x.ngay==pl.ngay).sort((a,c)=>c.ts-a.ts)[0];if(!r){r={id:String(Date.now()),ts:Date.now(),dv:pl.dv,ngay:pl.ngay,gc:'',anh:[],am:[]};DB.unshift(r)}(r.am=r.am||[]).push({id,dur:d});persist();render();toast('Đã ghi âm cho '+pl.dv)}).catch(()=>{PEND.delete(id);amPR();toast('Không lưu được ghi âm (bộ nhớ trình duyệt)')});return}
- const C=cur;(C.am=C.am||[]).push({id,dur:d});amForm();
- b.arrayBuffer().then(buf=>amPut(id,{buf,type:b.type})).then(()=>{PEND.delete(id);toast('Đã ghi âm')}).catch(()=>{PEND.delete(id);C.am=(C.am||[]).filter(a=>a.id!=id);amForm();toast('Không lưu được ghi âm (bộ nhớ trình duyệt)')})}
+ AR.push({id,dur:d,ts:Date.now()});amForm();
+ b.arrayBuffer().then(buf=>amPut(id,{buf,type:b.type})).then(()=>{PEND.delete(id);persist();toast('Đã ghi âm')}).catch(()=>{PEND.delete(id);AR=AR.filter(a=>a.id!=id);amForm();toast('Không lưu được ghi âm (bộ nhớ trình duyệt)')})}
 function amP(oi,ki){const p=pOf(RG[ki]);if(!p||!p.order[oi])return;const d=p.order[oi];
  if(REC){if(REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD)amStop();else toast('Đang ghi âm ở nơi khác, hãy dừng trước');return}
  amStart({dv:d,ngay:PD})}
-$('amfile').onchange=function(){const f=this.files[0],pl=AMP;AMP=null;if(!f)return;const u=URL.createObjectURL(f),a=new Audio(),go=d=>{URL.revokeObjectURL(u);amSave(f,isFinite(d)?d:0,pl)};
- a.onloadedmetadata=()=>go(a.duration);a.onerror=()=>go(0);a.src=u};
-function amRm(i){const a=(cur.am||[])[i];if(!a)return;if(AU&&AU.id==a.id)amStopPlay();cur.am.splice(i,1);amForm();amGC()}
+function amRm(i){const a=AR[i];if(!a)return;if(AU&&AU.id==a.id)amStopPlay();AR.splice(i,1);amForm();persist()}
 function amStopPlay(){if(AU){try{AU.a.pause()}catch(e){}URL.revokeObjectURL(AU.url);if(AU.b&&AU.b.isConnected)AU.b.textContent=AU.l;AU=null}}
 async function amPlay(id,b){if(AU&&AU.id==id){amStopPlay();return}amStopPlay();
  try{const v=await amGet(id);if(!v){toast('Không tìm thấy file ghi âm');return}
@@ -582,9 +575,9 @@ async function amPlay(id,b){if(AU&&AU.id==id){amStopPlay();return}amStopPlay();
 const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 const unb64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
 async function bkExport(){try{toast('Đang tạo file sao lưu…');
- const au={};const ids=new Set();DB.forEach(r=>(r.am||[]).forEach(a=>ids.add(a.id)));
+ const au={};const ids=new Set();AR.forEach(a=>ids.add(a.id));DB.forEach(r=>(r.am||[]).forEach(a=>ids.add(a.id)));
  for(const id of ids){try{const v=await amGet(id);if(v)au[id]={type:v.type,b64:b64(v.buf)}}catch(e){}}
- bkDialog('khao-sat-thi-truong-'+ymd(Date.now())+'.json',JSON.stringify({app:'kstt',v:1,t:Date.now(),k:KS,r:RG,u:U,db:DB,pl:PL,au}),DB.length)
+ bkDialog('khao-sat-thi-truong-'+ymd(Date.now())+'.json',JSON.stringify({app:'kstt',v:1,t:Date.now(),k:KS,r:RG,u:U,db:DB,pl:PL,ar:AR,au}),DB.length)
  }catch(e){toast('Không sao lưu được: '+(e&&e.message||e),6000)}}
 function bkDialog(name,txt,n){let d=$('bkd');if(d)d.remove();d=document.createElement('div');d.id='bkd';
  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:98;display:flex;align-items:center;justify-content:center;padding:20px';
@@ -602,7 +595,7 @@ $('bkfile').onchange=function(){const f=this.files[0];if(!f)return;
  f.text().then(async t=>{const o=JSON.parse(t);if(o.app!='kstt'||!Array.isArray(o.db))throw new Error('File không đúng định dạng');
   if(!confirm('Khôi phục sẽ GHI ĐÈ toàn bộ dữ liệu hiện tại ('+o.db.length+' lượt khảo sát trong file). Tiếp tục?'))return;
   for(const id in (o.au||{})){const a=o.au[id];await amPut(id,{buf:unb64(a.b64),type:a.type})}
-  localStorage.setItem('kstt',JSON.stringify(o.db));localStorage.setItem('kstt_u',JSON.stringify(o.u||[]));localStorage.setItem('kstt_k',JSON.stringify(o.k||[]));localStorage.setItem('kstt_r',JSON.stringify(o.r||[]));localStorage.setItem('kstt_p',JSON.stringify(o.pl||[]));
+  localStorage.setItem('kstt',JSON.stringify(o.db));localStorage.setItem('kstt_u',JSON.stringify(o.u||[]));localStorage.setItem('kstt_k',JSON.stringify(o.k||[]));localStorage.setItem('kstt_r',JSON.stringify(o.r||[]));localStorage.setItem('kstt_p',JSON.stringify(o.pl||[]));localStorage.setItem('kstt_a',JSON.stringify(o.ar||[]));
   toast('Đã khôi phục, đang tải lại…',2000);setTimeout(()=>location.reload(),600)
  }).catch(e=>toast('Không khôi phục được: '+(e&&e.message||e),6000))};
 
