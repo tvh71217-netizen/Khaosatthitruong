@@ -81,6 +81,9 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .hide{display:none!important}.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}.mo.hide{display:none!important}.mb{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:400px}
 .t{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:13px;z-index:30;display:none}
 .mic{vertical-align:-.15em;flex:none}
+.tabs #s1{--c:var(--c3)}.tabs #s2{--c:var(--c4)}
+.gf{font-size:13px;color:var(--c3);font-weight:600;margin-top:3px;word-break:break-word}
+.chip{display:inline-block;color:#111;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:600;margin:3px 4px 0 0}
 </style></head><body>
 <h1><span>Khảo Sát Thị Trường<small id="dsz" style="display:block;font-size:11px;font-weight:400;color:var(--mu);margin-top:2px"></small><small style="display:block;font-size:12px;margin-top:3px"><a href="#" onclick="bkExport();return false" style="color:var(--bl,#1a6fd4);font-weight:600">Sao lưu</a> · <a href="#" onclick="bkImport();return false" style="color:var(--bl,#1a6fd4);font-weight:600">Khôi phục</a></small></span><button onclick="exportXlsx()">Xuất file Excel</button></h1>
 <div class="tabs"><button id="t1" class="on" onclick="tb(1)">Thống kê</button><button id="t3" onclick="tb(3)">Lịch trình</button><button id="t2" onclick="tb(2)">Tổng kết</button></div>
@@ -111,8 +114,21 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 </div>
 
 <div id="p3" class="hide">
+<div class="tabs" style="padding-top:0"><button id="s1" class="on" onclick="subTab(1)">Lên lịch</button><button id="s2" onclick="subTab(2)">Chương trình</button></div>
+<div id="p3a">
 <div class="card"><label>Ngày đi thị trường</label><input id="pd" type="date" onchange="pDate()"><button class="btn s" onclick="pkOpen()">+ Thêm đơn vị</button><button class="btn s" onclick="mvOpen()">Dời lịch sang ngày khác</button></div>
 <div id="plv"></div>
+</div>
+<div id="p3b" class="hide">
+<div class="card"><b id="gft">Thêm chương trình tặng quà</b>
+<label>Vật phẩm</label><input id="gi" placeholder="VD: Nón bảo hiểm, Áo thun…" autocomplete="off">
+<label>Số lượng (mỗi đơn vị)</label><input id="gs" placeholder="VD: 2" autocomplete="off">
+<label>Đơn vị được tặng</label><button class="btn s" id="gpick" style="margin-top:0" onclick="gkOpen()">Chọn đơn vị</button>
+<div id="gch" style="margin-top:4px"></div>
+<button class="btn" id="gsave" onclick="gSave()">Thêm chương trình</button>
+<button class="btn s hide" id="gcan" onclick="gReset()">Huỷ sửa</button></div>
+<div id="glv"></div>
+</div>
 </div>
 
 <div id="sv" class="mo hide" onclick="if(event.target===this)svNo()"><div class="mb"><b id="svt"></b><div id="svb" style="margin:8px 0;font-size:15px"></div><button class="btn" id="sv1" onclick="svGo(1)"></button><button class="btn s" id="sv2" onclick="svGo(2)"></button><button class="btn s" onclick="svNo()">Huỷ, quay lại sửa</button></div></div>
@@ -133,6 +149,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 <div id="km" class="mo hide" style="z-index:10" onclick="if(event.target===this)kmClose()"><div class="mb" style="max-height:85vh;overflow:auto"><b>Quản lý kênh</b><div id="kml" style="margin:8px 0"></div><div style="display:flex;gap:6px"><input id="kmn" placeholder="Tên kênh mới (VD: Tạp hóa)" style="flex:1"><button class="btn" style="margin-top:0;width:auto;padding:0 16px" onclick="kmAdd()">Thêm</button></div><button class="btn s" onclick="kmClose()">Đóng</button></div></div>
 <div id="kvm" class="mo hide" style="z-index:10" onclick="if(event.target===this)kvmClose()"><div class="mb" style="max-height:85vh;overflow:auto"><b>Quản lý khu vực</b><div id="kvml" style="margin:8px 0"></div><div style="display:flex;gap:6px"><input id="kvmn" placeholder="Tên khu vực mới (VD: Bình Thạnh)" style="flex:1"><button class="btn" style="margin-top:0;width:auto;padding:0 16px" onclick="kvmAdd()">Thêm</button></div><button class="btn s" onclick="kvmClose()">Đóng</button></div></div>
 <div id="mv" class="mo hide" onclick="if(event.target===this)mvClose()"><div class="mb" style="max-height:92vh;display:flex;flex-direction:column"><b>Dời lịch sang ngày khác</b><div style="color:var(--mu);font-size:13px;margin:4px 0">Chạm tên khu vực để chọn cả khu vực, hoặc chạm từng đơn vị. Đơn vị đã báo cáo thì không dời được.</div><label>Dời đến ngày</label><input id="mvd" type="date"><div id="mvl" style="overflow:auto;flex:1;margin-top:8px;max-height:50vh"></div><div class="g2"><button class="btn s" onclick="mvClose()">Huỷ</button><button class="btn" id="mvn" style="margin-top:6px" onclick="mvGo()">Dời</button></div></div></div>
+<div id="gk" class="mo hide" style="z-index:10" onclick="if(event.target===this)gkClose()"><div class="mb" style="max-height:92vh;display:flex;flex-direction:column"><b>Chọn đơn vị tặng quà</b><div style="color:var(--mu);font-size:13px;margin:4px 0">Chạm để chọn / bỏ chọn nhiều đơn vị. Chọn khu vực để lọc nhanh.</div><select id="gkv" onchange="gv=this.value;gkR()" style="margin-bottom:8px"></select><input id="gkq" type="search" placeholder="🔍 Tìm đơn vị…" autocomplete="off" oninput="gq=this.value;gkR()"><div class="lr" style="margin-top:6px"><button class="lk" onclick="gkAll()">Chọn tất cả đang hiện</button><button class="lk" onclick="gkNone()">Bỏ chọn tất cả</button></div><div id="gkl" style="overflow:auto;flex:1;margin-top:4px;max-height:50vh"></div><button class="btn" id="gkn" onclick="gkClose()">Xong</button></div></div>
 <div id="pk" class="mo hide" onclick="if(event.target===this)pkClose()"><div class="mb" style="max-height:92vh;display:flex;flex-direction:column"><b>Chọn đơn vị đi thị trường</b><div style="color:var(--mu);font-size:13px;margin:4px 0">Chọn khu vực (hoặc để Tất cả) rồi chạm theo thứ tự muốn đi. Sắp xếp lại sau bằng cách nhấn giữ rồi kéo.</div><select id="pkv" onchange="pvSet(this.value)" style="margin-bottom:8px"></select><input id="pkq" type="search" placeholder="🔍 Tìm đơn vị…" autocomplete="off" oninput="pq=this.value;pkR()"><div id="pkl" style="overflow:auto;flex:1;margin-top:8px;max-height:50vh"></div><div id="pkx"></div><div class="g2"><button class="btn s" onclick="pkClose()">Huỷ</button><button class="btn" id="pkn" style="margin-top:6px" onclick="pkGo()">Thêm</button></div></div></div>
 <div id="iv" class="mo hide" style="z-index:20;background:rgba(0,0,0,.85)" onclick="this.classList.add('hide')"><img id="ivi" alt="" style="max-width:100%;max-height:100%;border-radius:8px"></div>
 <div class="t" id="toast"></div>
@@ -154,11 +171,12 @@ if(!Array.isArray(KS)||!KS.length)KS=['Tạp hóa','Siêu thị','Cửa hàng ti
 if(!Array.isArray(RG)||!RG.length)RG=['Gò Vấp','Quận 9','Quận 7','Quận 8','Tân Phú'];
 if(!Array.isArray(U))U=[];if(!Array.isArray(DB))DB=[];
 let PL=LS('kstt_p',[]);if(!Array.isArray(PL))PL=[];PL=PL.filter(p=>p&&p.ngay&&p.kv&&Array.isArray(p.order));
+let CT=LS('kstt_g',[]);if(!Array.isArray(CT))CT=[];CT=CT.filter(g=>g&&g.item&&Array.isArray(g.units));
 /* chuyển dữ liệu bản cũ: mỗi khảo sát gắn kênh/khu vực -> đơn vị giữ kênh/khu vực */
 DB=DB.map(x=>{if(x.dv==null){x.dv=x.ten||'';delete x.ten}if(!x.ngay)x.ngay=ymd(x.ts||Date.now());if(!Array.isArray(x.anh))x.anh=[];x.gc=x.gc||'';x.id=String(x.id||Date.now()+Math.random());
  if(x.kenh!=null||x.kv!=null){const k=x.kenh||KS[0],v=x.kv||'Chưa rõ';if(KS.indexOf(k)<0)KS.push(k);if(RG.indexOf(v)<0)RG.push(v);if(!U.some(u=>u.dv.toLowerCase()==x.dv.toLowerCase()))U.push({dv:x.dv,kenh:k,kv:v});delete x.kenh;delete x.kv}return x}).filter(x=>x.dv);
 U=U.filter(u=>u&&u.dv);U.forEach(u=>{if(KS.indexOf(u.kenh)<0)u.kenh=KS[0];if(RG.indexOf(u.kv)<0)u.kv=RG[0]});
-function persist(){try{localStorage.setItem('kstt',JSON.stringify(DB));localStorage.setItem('kstt_u',JSON.stringify(U));localStorage.setItem('kstt_k',JSON.stringify(KS));localStorage.setItem('kstt_r',JSON.stringify(RG));localStorage.setItem('kstt_p',JSON.stringify(PL));localStorage.setItem('kstt_a',JSON.stringify(AR))}catch(e){toast('Bộ nhớ đầy, hãy xoá bớt ảnh')}dszShow();amGC()}
+function persist(){try{localStorage.setItem('kstt',JSON.stringify(DB));localStorage.setItem('kstt_u',JSON.stringify(U));localStorage.setItem('kstt_k',JSON.stringify(KS));localStorage.setItem('kstt_r',JSON.stringify(RG));localStorage.setItem('kstt_p',JSON.stringify(PL));localStorage.setItem('kstt_g',JSON.stringify(CT));localStorage.setItem('kstt_a',JSON.stringify(AR))}catch(e){toast('Bộ nhớ đầy, hãy xoá bớt ảnh')}dszShow();amGC()}
 function dszShow(){const e=$('dsz');if(!e)return;try{const b=['kstt','kstt_u','kstt_k','kstt_r','kstt_p'].reduce((a,k)=>a+new Blob([localStorage.getItem(k)||'']).size,0),kb=b/1024,t=kb>=1024?(kb/1024).toFixed(2)+' MB':kb.toFixed(1)+' KB',np=DB.reduce((a,r)=>a+(r.anh||[]).length,0);e.textContent='Dữ liệu: '+t+' · '+DB.length+' lượt · '+np+' ảnh · ~'+(b/5242880*100).toFixed(1)+'% bộ nhớ'}catch(x){}}
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
@@ -176,7 +194,7 @@ let PD=ymd(Date.now()),PV='';
 const SL=['Mặt tiền','Kệ hàng','Khác'];
 function tab(n){[1,2,3].forEach(i=>{$('t'+i).classList.toggle('on',n==i);$('p'+i).classList.toggle('hide',n!=i)});render()}
 function tb(n){back=0;tab(n)}
-function render(){dvList();dvInfo();hday();if(!$('p2').classList.contains('hide'))sum();if(!$('p3').classList.contains('hide'))plan()}
+function render(){dvList();dvInfo();hday();if(!$('p2').classList.contains('hide'))sum();if(!$('p3').classList.contains('hide')){plan();gR()}}
 
 /* ---- tab Thống kê: form ---- */
 function dvList(){$('dvl').innerHTML=U.map(u=>`<option value="${eA(u.dv)}" label="${eA(u.kenh+' · '+u.kv)}">`).join('')}
@@ -199,7 +217,7 @@ function svGo(k){const x=SV;svNo();if(!x)return;
  if(x.kind=='ren'){if(k==1){renU(x.o,x.dv,lhN($('lh').value),$('tt').value);doSave(uOf(x.dv),false)}
   else{$('lh').value='';$('tt').value='';fU=null;nuOpen(undefined,()=>save(true));if(KS.indexOf(x.o.kenh)>-1)$('nuK').value=x.o.kenh;if(RG.indexOf(x.o.kv)>-1)$('nuV').value=x.o.kv}}
  else doSave(x.u,k==1)}
-function renU(u,n,lh,tt){const o=u.dv;u.dv=n;u.lh=lh;u.tt=tt;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});DB.forEach(r=>{if(r.dv==o)r.dv=n});fU=n}
+function renU(u,n,lh,tt){const o=u.dv;u.dv=n;u.lh=lh;u.tt=tt;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});CT.forEach(g=>{g.units=g.units.map(x=>x==o?n:x)});DB.forEach(r=>{if(r.dv==o)r.dv=n});fU=n}
 function save(force){const dv=$('dv').value.trim(),ngay=$('ngay').value,g=$('gh');
  if(!dv){g.textContent='Nhập tên đơn vị';$('dv').focus();return}
  if(!ngay){g.textContent='Chọn ngày khảo sát';return}
@@ -296,6 +314,32 @@ function sum(){
   h+='</div></div>'});
  const mk=ymd(Date.now()).slice(0,7),nm=DB.filter(r=>{const u=uOf(r.dv);return u&&u.kv==VC&&(r.ngay||'').slice(0,7)==mk}).length;
  $('sumv').innerHTML=(h||'<div class="card"><small>Chưa có khảo sát cho khu vực này</small></div>')+`<div class="card"><b>Tổng ${eA(VC)}</b><div class="sum"><span>Số đơn vị đã khảo sát</span><b>${units.length}</b></div><div class="sum"><span>Tổng số lượt khảo sát</span><b>${nl}</b></div><div class="sum"><span>Lượt khảo sát tháng ${mk.slice(5)}/${mk.slice(0,4)}</span><b>${nm}</b></div></div>`}
+
+/* ---- tab Chương trình (tặng quà) ---- */
+let PS=1,GS=[],GE=null,gq='',gv='',gArm=null;
+function subTab(n,q){PS=n;$('s1').classList.toggle('on',n==1);$('s2').classList.toggle('on',n==2);$('p3a').classList.toggle('hide',n!=1);$('p3b').classList.toggle('hide',n!=2);if(q)return;if(n==1)plan();else{gR();scrollTo(0,0)}}
+const gTxt=g=>eA(g.item)+(String(g.sl||'').trim()?' ×'+eA(String(g.sl).trim()):'');
+function gF(d){const L=CT.filter(g=>g.units.includes(d));return L.length?`<div class="gf">🎁 ${L.map(gTxt).join(' · ')}</div>`:''}
+function gChips(){$('gch').innerHTML=GS.length?GS.map(d=>{const u=uOf(d);return `<span class="chip" style="background:${u?colOf(u.kv):'var(--bd)'}">${eA(d)}</span>`}).join(''):'';$('gpick').textContent=GS.length?'Đã chọn '+GS.length+' đơn vị · chạm để sửa':'Chọn đơn vị'}
+function gR(){CT.forEach(g=>{g.units=g.units.filter(d=>uOf(d))});gChips();
+ $('glv').innerHTML=CT.length?CT.map(g=>{const by={};g.units.forEach(d=>{const u=uOf(d);(by[u.kv]=by[u.kv]||[]).push(d)});
+  const chips=RG.filter(v=>by[v]).map(v=>by[v].map(d=>`<span class="chip" style="background:${colOf(v)}">${eA(d)}</span>`).join('')).join('');
+  return `<div class="card"><div class="lr"><b>🎁 ${gTxt(g)}</b><small>${g.units.length} đơn vị</small></div><div>${chips||'<small>Chưa có đơn vị nào</small>'}</div><div class="g2"><button class="btn s" onclick="gEdit('${g.id}')">Sửa</button><button class="btn s" style="color:var(--red)" onclick="gDel('${g.id}')">${gArm===g.id?'Chạm lại để xoá':'Xoá'}</button></div></div>`}).join(''):'<div class="card"><small>Chưa có chương trình nào</small></div>'}
+function gReset(){GE=null;GS=[];$('gi').value='';$('gs').value='';$('gft').textContent='Thêm chương trình tặng quà';$('gsave').textContent='Thêm chương trình';$('gcan').classList.add('hide');gChips()}
+function gSave(){const it=$('gi').value.trim().replace(/\s+/g,' '),sl=$('gs').value.trim();
+ if(!it){toast('Nhập tên vật phẩm');return}if(!GS.length){toast('Chọn ít nhất một đơn vị để tặng');return}
+ if(GE){const g=CT.find(x=>x.id==GE);if(g){g.item=it;g.sl=sl;g.units=GS.slice()}}else CT.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),item:it,sl:sl,units:GS.slice()});
+ persist();gReset();gR();toast('Đã lưu chương trình')}
+function gEdit(id){const g=CT.find(x=>x.id==id);if(!g)return;GE=id;GS=g.units.filter(d=>uOf(d));$('gi').value=g.item;$('gs').value=g.sl||'';$('gft').textContent='Sửa chương trình';$('gsave').textContent='Lưu';$('gcan').classList.remove('hide');gChips();scrollTo(0,0)}
+function gDel(id){if(gArm!==id){gArm=id;clearTimeout(gDel.t);gDel.t=setTimeout(()=>{gArm=null;gR()},3500);gR();return}gArm=null;CT=CT.filter(x=>x.id!=id);if(GE==id)gReset();persist();gR()}
+function gkOpen(){gq='';$('gkq').value='';if(gv&&RG.indexOf(gv)<0)gv='';$('gkv').innerHTML='<option value="">Tất cả khu vực</option>'+RG.map(v=>`<option value="${eA(v)}"${v==gv?' selected':''}>${eA(v)}</option>`).join('');gkR();$('gk').classList.remove('hide')}
+function gkClose(){$('gk').classList.add('hide');gChips()}
+function gkL(){const q=qN(gq).trim();return U.filter(u=>(!gv||u.kv==gv)&&(!q||qN(u.dv).includes(q)))}
+function gkR(){const L=gkL();$('gkl').innerHTML=L.map(u=>{const on=GS.includes(u.dv);return `<div class="row" style="align-items:center;cursor:pointer" onclick="gkT(${U.indexOf(u)})"><span class="pn ${on?'done':'off'}">${on?'✓':''}</span><span style="flex:1;min-width:0"><b>${eA(u.dv)}</b><br><small>${eA(u.kv)}</small></span></div>`}).join('')||'<small>Không có đơn vị phù hợp</small>';$('gkn').textContent='Xong ('+GS.length+')'}
+function gkT(i){const u=U[i];if(!u)return;const k=GS.indexOf(u.dv);k<0?GS.push(u.dv):GS.splice(k,1);gkR()}
+function gkAll(){gkL().forEach(u=>{if(!GS.includes(u.dv))GS.push(u.dv)});gkR()}
+function gkNone(){const s=new Set(gkL().map(u=>u.dv));GS=GS.filter(d=>!s.has(d));gkR()}
+
 /* ---- tab Lịch trình ---- */
 const pCur=mk=>{let p=PL.find(x=>x.ngay==PD&&x.kv==PV);if(!p&&mk){p={id:String(Date.now()),ngay:PD,kv:PV,order:[]};PL.push(p)}return p};
 const pOf=kv=>PL.find(x=>x.ngay==PD&&x.kv==kv);
@@ -316,7 +360,7 @@ function plan(){
  const secs=gs.map(p=>{const O=p.order,pd=O.filter(d=>pHas(d,PD)).length,ki=RG.indexOf(p.kv),vis=[],dn2=[];
   O.forEach((d,i)=>{pHas(d,PD)?dn2.push(i):vis.push(i)});pVisG[p.kv]=vis;nv+=vis.length;
   const rows=dn2.concat(vis).map((oi)=>{const d=O[oi],u=uOf(d),r=pHas(d,PD);
-   return `<div class="pu${r?' done':''}" data-u="${eA(d)}" data-kv="${eA(p.kv)}"><div class="ps"${pq1==='rm:'+d?' data-rm="1"':''}><div class="pm"><span class="pn ${r?'done':''}">${r?'✓':(++num)}</span><div class="pt"><b>${(i=>i<0?'':eA(d.slice(0,i+1)))(d.lastIndexOf(' '))}<span style="white-space:nowrap">${eA(d.slice(d.lastIndexOf(' ')+1))}${u.tt?`<span class="dot ${u.tt}" title="${eA(TT[u.tt]||'')}"></span>`:''}</span></b></div><div class="pc">${r?`<button class="pb o" onclick="ed('${r.id}')">Xem</button>`:`<button class="pb" onclick="pRep(${oi},${ki})">Nhập</button>`}${REC&&REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD?`<button class="pb rec" onclick="amP(${oi},${ki})">⏹ <span class="amt2">0:00</span></button>`:`<button class="pb o" onclick="amP(${oi},${ki})">${MIC} Ghi âm</button>`}</div></div><button class="lk" style="color:${pq1==='rm:'+d?'var(--red)':'var(--mu)'};font-weight:${pq1==='rm:'+d?'700':'400'}" onclick="pRm(${oi},${ki})">${pq1==='rm:'+d?'Chạm lại để bỏ':'Bỏ'}</button></div>${r?amH(r):''}</div>`}).join('');
+   return `<div class="pu${r?' done':''}" data-u="${eA(d)}" data-kv="${eA(p.kv)}"><div class="ps"${pq1==='rm:'+d?' data-rm="1"':''}><div class="pm"><span class="pn ${r?'done':''}">${r?'✓':(++num)}</span><div class="pt"><b>${(i=>i<0?'':eA(d.slice(0,i+1)))(d.lastIndexOf(' '))}<span style="white-space:nowrap">${eA(d.slice(d.lastIndexOf(' ')+1))}${u.tt?`<span class="dot ${u.tt}" title="${eA(TT[u.tt]||'')}"></span>`:''}</span></b>${gF(d)}</div><div class="pc">${r?`<button class="pb o" onclick="ed('${r.id}')">Xem</button>`:`<button class="pb" onclick="pRep(${oi},${ki})">Nhập</button>`}${REC&&REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD?`<button class="pb rec" onclick="amP(${oi},${ki})">⏹ <span class="amt2">0:00</span></button>`:`<button class="pb o" onclick="amP(${oi},${ki})">${MIC} Ghi âm</button>`}</div></div><button class="lk" style="color:${pq1==='rm:'+d?'var(--red)':'var(--mu)'};font-weight:${pq1==='rm:'+d?'700':'400'}" onclick="pRm(${oi},${ki})">${pq1==='rm:'+d?'Chạm lại để bỏ':'Bỏ'}</button></div>${r?amH(r):''}</div>`}).join('');
   return `<div class="card psec" data-sec="${eA(p.kv)}" style="padding:0;overflow:hidden"><div class="kv" style="background:${colOf(p.kv)}"><span>${eA(p.kv)}</span><span style="font-size:14px">${pd}/${O.length} đã báo cáo</span></div><div style="padding:4px 12px 12px"><div>${rows}</div>`+(rows?'':`<small style="display:block;padding:8px 0">${O.length?'Đã báo cáo xong tất cả đơn vị.':'Chưa có đơn vị nào trong khu vực này'}</small>`)+(O.length?`<button class="btn s" onclick="mvOpen(${ki})">Dời khu vực này sang ngày khác</button>`:'')+(O.length?`<button class="btn s" style="color:var(--red)" onclick="pClr(${ki})">${pq1==='clr:'+ki?'Chạm lại để xoá lịch trình':'Xoá lịch trình khu vực này'}</button>`:'')+`</div></div>`}).join('');
  if(nv>1||gs.length>1)h+='<small style="display:block;color:var(--mu);margin:2px 12px 8px">Nhấn giữ một đơn vị rồi kéo lên/xuống để đổi thứ tự. Nhấn giữ tên khu vực rồi kéo để đổi khu vực đi trước/sau.</small>';
  if(AMERR)h+=`<small class="no" style="display:block;margin:0 12px 8px">${eA(AMERR)}</small>`;h+=secs||`<div class="card"><small>Chưa có đơn vị nào trong lịch trình này</small></div>`;
@@ -352,7 +396,7 @@ function pClr(ki){const p=pOf(RG[ki]);if(!p)return;if(pq1!=='clr:'+ki){pArm('clr
 function pRep(i,ki){const p=pOf(RG[ki]);if(!p)return;const d=p.order[i],u=uOf(d);if(!u)return;
  tab(1);reset();fU=d;$('dv').value=d;$('lh').value=u.lh||'';$('tt').value=u.tt||'';ttCol();dvInfo();$('ngay').value=PD;
  back=2;$('cancel').textContent='← Về lịch trình';$('cancel').classList.remove('hide');scrollTo(0,0)}
-function goPlan(n){tab(3);scrollTo(0,0);const rs=[...document.querySelectorAll('#plv .pu')];let el=rs.find(e=>e.dataset.u==n);
+function goPlan(n){subTab(1,1);tab(3);scrollTo(0,0);const rs=[...document.querySelectorAll('#plv .pu')];let el=rs.find(e=>e.dataset.u==n);
  if(!el){const p=PL.find(x=>x.ngay==PD&&x.order.includes(n));if(p){const i=p.order.indexOf(n),c=p.order.slice(i+1).concat(p.order.slice(0,Math.max(i,0))),nx=c.find(d=>rs.some(e=>e.dataset.u==d));el=rs.find(e=>e.dataset.u==nx)}}
  if(el)setTimeout(()=>{el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('qf');void el.offsetWidth;el.classList.add('qf')},50)}
 let PK=[],pq='';
@@ -422,8 +466,8 @@ let duq=null;
 function duReset(){duq=null;clearTimeout(duReset.t);$('delu').textContent='Xoá hoàn toàn đơn vị này'}
 function uDelHere(){const u=uOf($('dv').value);if(!u)return;const n=DB.filter(r=>r.dv==u.dv).length;
  if(duq!==u.dv){duq=u.dv;$('delu').textContent='Chạm lại để xoá'+(n?' cả '+n+' lượt khảo sát':'')+' · không khôi phục được';clearTimeout(duReset.t);duReset.t=setTimeout(duReset,4000);return}
- duReset();DB=DB.filter(r=>r.dv!=u.dv);PL.forEach(p=>{p.order=p.order.filter(x=>x!=u.dv)});U.splice(U.indexOf(u),1);EX.delete(u.dv);back=0;reset();persist();render();toast('Đã xoá đơn vị')}
-function uDel(i){const u=U[i];if(!u)return;if(uc!=i){uc=i;uList();return}DB=DB.filter(r=>r.dv!=u.dv);PL.forEach(p=>{p.order=p.order.filter(x=>x!=u.dv)});U.splice(i,1);uc=-1;if(edit&&!DB.some(r=>r.id==edit)){reset();back=0}persist();uList();render()}
+ duReset();DB=DB.filter(r=>r.dv!=u.dv);PL.forEach(p=>{p.order=p.order.filter(x=>x!=u.dv)});CT.forEach(g=>{g.units=g.units.filter(x=>x!=u.dv)});U.splice(U.indexOf(u),1);EX.delete(u.dv);back=0;reset();persist();render();toast('Đã xoá đơn vị')}
+function uDel(i){const u=U[i];if(!u)return;if(uc!=i){uc=i;uList();return}DB=DB.filter(r=>r.dv!=u.dv);PL.forEach(p=>{p.order=p.order.filter(x=>x!=u.dv)});CT.forEach(g=>{g.units=g.units.filter(x=>x!=u.dv)});U.splice(i,1);uc=-1;if(edit&&!DB.some(r=>r.id==edit)){reset();back=0}persist();uList();render()}
 function nuOpts(){const k=$('nuK'),v=$('nuV'),ck=k.value,cv=v.value;k.innerHTML=KS.map(x=>`<option value="${eA(x)}">${eA(x)}</option>`).join('');v.innerHTML=RG.map(x=>`<option value="${eA(x)}">${eA(x)}</option>`).join('');k.value=KS.indexOf(ck)>-1?ck:KS[0];if(RG.indexOf(cv)>-1)v.value=cv}
 function nuOpen(i,cb){nuI=typeof i=='number'?i:-1;nuCb=typeof cb=='function'?cb:null;nuOpts();const u=nuI>=0?U[nuI]:null;$('nut').textContent=u?'Sửa đơn vị':'Thêm đơn vị mới';$('nun').value=u?u.dv:$('dv').value.trim();
  const k=u?u.kenh:lastK,v=u?u.kv:lastV;if(KS.indexOf(k)>-1)$('nuK').value=k;if(RG.indexOf(v)>-1)$('nuV').value=v;$('nue').textContent='';$('nu').classList.remove('hide');setTimeout(()=>$('nun').focus(),50)}
@@ -433,7 +477,7 @@ function nuSave(){const n=String($('nun').value||'').trim().replace(/\s+/g,' '),
  if(!k||!v){e.textContent='Chọn kênh và khu vực';return}
  if(U.some((x,j)=>j!=nuI&&x.dv.toLowerCase()==n.toLowerCase())){e.textContent='Đơn vị này đã có';return}
  const cb=nuCb;nuCb=null;lastK=k;lastV=v;
- if(nuI>=0){const u=U[nuI],o=u.dv;u.dv=n;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});u.kenh=k;u.kv=v;DB.forEach(r=>{if(r.dv==o)r.dv=n});if($('dv').value.trim().toLowerCase()==o.toLowerCase())$('dv').value=n}
+ if(nuI>=0){const u=U[nuI],o=u.dv;u.dv=n;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});CT.forEach(g=>{g.units=g.units.map(x=>x==o?n:x)});u.kenh=k;u.kv=v;DB.forEach(r=>{if(r.dv==o)r.dv=n});if($('dv').value.trim().toLowerCase()==o.toLowerCase())$('dv').value=n}
  else{U.push({dv:n,kenh:k,kv:v});$('dv').value=n}
  persist();$('nu').classList.add('hide');if(!$('um').classList.contains('hide'))uList();render();if(cb)cb()}
 
@@ -599,7 +643,7 @@ const unb64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.lengt
 async function bkExport(){try{toast('Đang tạo file sao lưu…');
  const au={};const ids=new Set();AR.forEach(a=>ids.add(a.id));DB.forEach(r=>(r.am||[]).forEach(a=>ids.add(a.id)));
  for(const id of ids){try{const v=await amGet(id);if(v)au[id]={type:v.type,b64:b64(v.buf)}}catch(e){}}
- bkDialog('khao-sat-thi-truong-'+ymd(Date.now())+'.json',JSON.stringify({app:'kstt',v:1,t:Date.now(),k:KS,r:RG,u:U,db:DB,pl:PL,ar:AR,au}),DB.length)
+ bkDialog('khao-sat-thi-truong-'+ymd(Date.now())+'.json',JSON.stringify({app:'kstt',v:1,t:Date.now(),k:KS,r:RG,u:U,db:DB,pl:PL,g:CT,ar:AR,au}),DB.length)
  }catch(e){toast('Không sao lưu được: '+(e&&e.message||e),6000)}}
 function bkDialog(name,txt,n){let d=$('bkd');if(d)d.remove();d=document.createElement('div');d.id='bkd';
  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:98;display:flex;align-items:center;justify-content:center;padding:20px';
@@ -617,7 +661,7 @@ $('bkfile').onchange=function(){const f=this.files[0];if(!f)return;
  f.text().then(async t=>{const o=JSON.parse(t);if(o.app!='kstt'||!Array.isArray(o.db))throw new Error('File không đúng định dạng');
   if(!confirm('Khôi phục sẽ GHI ĐÈ toàn bộ dữ liệu hiện tại ('+o.db.length+' lượt khảo sát trong file). Tiếp tục?'))return;
   for(const id in (o.au||{})){const a=o.au[id];await amPut(id,{buf:unb64(a.b64),type:a.type})}
-  localStorage.setItem('kstt',JSON.stringify(o.db));localStorage.setItem('kstt_u',JSON.stringify(o.u||[]));localStorage.setItem('kstt_k',JSON.stringify(o.k||[]));localStorage.setItem('kstt_r',JSON.stringify(o.r||[]));localStorage.setItem('kstt_p',JSON.stringify(o.pl||[]));localStorage.setItem('kstt_a',JSON.stringify(o.ar||[]));
+  localStorage.setItem('kstt',JSON.stringify(o.db));localStorage.setItem('kstt_u',JSON.stringify(o.u||[]));localStorage.setItem('kstt_k',JSON.stringify(o.k||[]));localStorage.setItem('kstt_r',JSON.stringify(o.r||[]));localStorage.setItem('kstt_p',JSON.stringify(o.pl||[]));localStorage.setItem('kstt_g',JSON.stringify(o.g||[]));localStorage.setItem('kstt_a',JSON.stringify(o.ar||[]));
   toast('Đã khôi phục, đang tải lại…',2000);setTimeout(()=>location.reload(),600)
  }).catch(e=>toast('Không khôi phục được: '+(e&&e.message||e),6000))};
 
