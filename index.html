@@ -83,6 +83,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .mic{vertical-align:-.15em;flex:none}
 .tabs #s1{--c:var(--c3)}.tabs #s2{--c:var(--c4)}
 .gf{font-size:13px;color:var(--c3);font-weight:600;margin-top:3px;word-break:break-word}
+.gl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c3);font-weight:600;margin:4px 0;cursor:pointer}.gl input{width:22px;height:22px;padding:0;margin:0;flex:none;accent-color:var(--pri)}.gl small{font-weight:400;color:var(--mu)}
 .chip{display:inline-block;color:#111;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:600;margin:3px 4px 0 0}
 </style></head><body>
 <h1><span>Khảo Sát Thị Trường<small id="dsz" style="display:block;font-size:11px;font-weight:400;color:var(--mu);margin-top:2px"></small><small style="display:block;font-size:12px;margin-top:3px"><a href="#" onclick="bkExport();return false" style="color:var(--bl,#1a6fd4);font-weight:600">Sao lưu</a> · <a href="#" onclick="bkImport();return false" style="color:var(--bl,#1a6fd4);font-weight:600">Khôi phục</a></small></span><button onclick="exportXlsx()">Xuất file Excel</button></h1>
@@ -217,7 +218,7 @@ function svGo(k){const x=SV;svNo();if(!x)return;
  if(x.kind=='ren'){if(k==1){renU(x.o,x.dv,lhN($('lh').value),$('tt').value);doSave(uOf(x.dv),false)}
   else{$('lh').value='';$('tt').value='';fU=null;nuOpen(undefined,()=>save(true));if(KS.indexOf(x.o.kenh)>-1)$('nuK').value=x.o.kenh;if(RG.indexOf(x.o.kv)>-1)$('nuV').value=x.o.kv}}
  else doSave(x.u,k==1)}
-function renU(u,n,lh,tt){const o=u.dv;u.dv=n;u.lh=lh;u.tt=tt;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});CT.forEach(g=>{g.units=g.units.map(x=>x==o?n:x)});AR.forEach(a=>{if(a.dv==o)a.dv=n});DB.forEach(r=>{if(r.dv==o)r.dv=n});fU=n}
+function renU(u,n,lh,tt){const o=u.dv;u.dv=n;u.lh=lh;u.tt=tt;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});CT.forEach(g=>{g.units=g.units.map(x=>x==o?n:x);g.got=(g.got||[]).map(x=>x==o?n:x)});AR.forEach(a=>{if(a.dv==o)a.dv=n});DB.forEach(r=>{if(r.dv==o)r.dv=n});fU=n}
 function save(force){const dv=$('dv').value.trim(),ngay=$('ngay').value,g=$('gh');
  if(!dv){g.textContent='Nhập tên đơn vị';$('dv').focus();return}
  if(!ngay){g.textContent='Chọn ngày khảo sát';return}
@@ -323,16 +324,17 @@ let PS=1,GS=[],GE=null,gq='',gv='',gArm=null;
 function subTab(n,q){PS=n;$('s1').classList.toggle('on',n==1);$('s2').classList.toggle('on',n==2);$('p3a').classList.toggle('hide',n!=1);$('p3b').classList.toggle('hide',n!=2);if(q)return;if(n==1)plan();else{gR();scrollTo(0,0)}}
 const gCap=v=>{const n=parseInt(String(v||'').trim(),10);return n>0?n:0};
 const gTxt=g=>eA(g.item)+(gCap(g.sl)?' ×'+gCap(g.sl):'');
-function gF(d){const L=CT.filter(g=>g.units.includes(d));return L.length?`<div class="gf">🎁 ${L.map(g=>eA(g.item)+' ×1').join(' · ')}</div>`:''}
+function gF(d){const L=CT.filter(g=>g.units.includes(d));return L.length?`<div class="gf">${L.map(g=>`<label class="gl"><input type="checkbox"${(g.got||[]).includes(d)?' checked':''} onchange="gTg('${g.id}',${g.units.indexOf(d)},this.checked)"><span>🎁 ${eA(g.item)} ×1 <small>· đã nhận</small></span></label>`).join('')}</div>`:''}
+function gTg(id,i,on){const g=CT.find(x=>x.id==id);if(!g)return;const d=g.units[i];if(d==null)return;g.got=(g.got||[]).filter(x=>x!=d);if(on)g.got.push(d);persist();if(!$('p3b').classList.contains('hide'))gR()}
 function gChips(){$('gch').innerHTML=GS.length?GS.map(d=>{const u=uOf(d);return `<span class="chip" style="background:${u?colOf(u.kv):'var(--bd)'}">${eA(d)}</span>`}).join(''):'';const c=gCap($('gs').value);$('gpick').textContent=GS.length?'Đã chọn '+GS.length+(c?'/'+c:'')+' đơn vị · chạm để sửa':'Chọn đơn vị'}
-function gR(){CT.forEach(g=>{g.units=g.units.filter(d=>uOf(d))});gChips();
+function gR(){CT.forEach(g=>{g.units=g.units.filter(d=>uOf(d));g.got=(g.got||[]).filter(d=>g.units.includes(d))});gChips();
  $('glv').innerHTML=CT.length?CT.map(g=>{const by={};g.units.forEach(d=>{const u=uOf(d);(by[u.kv]=by[u.kv]||[]).push(d)});
-  const chips=RG.filter(v=>by[v]).map(v=>by[v].map(d=>`<span class="chip" style="background:${colOf(v)}">${eA(d)}</span>`).join('')).join('');
-  return `<div class="card"><div class="lr"><b>🎁 ${eA(g.item)}</b><small>${gCap(g.sl)?'Còn '+Math.max(0,gCap(g.sl)-g.units.length)+'/'+gCap(g.sl):g.units.length+' đơn vị'}</small></div><small style="display:block">Đã tặng ${g.units.length} đơn vị (mỗi đơn vị 1)</small><div>${chips||'<small>Chưa có đơn vị nào</small>'}</div><div class="g2"><button class="btn s" onclick="gEdit('${g.id}')">Sửa</button><button class="btn s" style="color:var(--red)" onclick="gDel('${g.id}')">${gArm===g.id?'Chạm lại để xoá':'Xoá'}</button></div></div>`}).join(''):'<div class="card"><small>Chưa có chương trình nào</small></div>'}
+  const chips=RG.filter(v=>by[v]).map(v=>by[v].map(d=>`<label class="gl" style="margin:6px 0"><input type="checkbox"${(g.got||[]).includes(d)?' checked':''} onchange="gTg('${g.id}',${g.units.indexOf(d)},this.checked)"><span class="chip" style="background:${colOf(v)};margin:0">${eA(d)}</span></label>`).join('')).join('');
+  return `<div class="card"><div class="lr"><b>🎁 ${eA(g.item)}</b><small>${gCap(g.sl)?'Còn '+Math.max(0,gCap(g.sl)-g.units.length)+'/'+gCap(g.sl):g.units.length+' đơn vị'}</small></div><small style="display:block">Đã tặng ${g.units.length} đơn vị (mỗi đơn vị 1) · Đã nhận ${(g.got||[]).length}/${g.units.length}</small><div>${chips||'<small>Chưa có đơn vị nào</small>'}</div><div class="g2"><button class="btn s" onclick="gEdit('${g.id}')">Sửa</button><button class="btn s" style="color:var(--red)" onclick="gDel('${g.id}')">${gArm===g.id?'Chạm lại để xoá':'Xoá'}</button></div></div>`}).join(''):'<div class="card"><small>Chưa có chương trình nào</small></div>'}
 function gReset(){GE=null;GS=[];$('gi').value='';$('gs').value='';$('gft').textContent='Thêm chương trình tặng quà';$('gsave').textContent='Thêm chương trình';$('gcan').classList.add('hide');gChips()}
 function gSave(){const it=$('gi').value.trim().replace(/\s+/g,' '),sl=String(gCap($('gs').value)||'');
  if(!it){toast('Nhập tên vật phẩm');return}if(!sl){toast('Nhập tổng số lượng vật phẩm');return}if(!GS.length){toast('Chọn ít nhất một đơn vị để tặng');return}if(GS.length>+sl){toast('Đã chọn '+GS.length+' đơn vị nhưng chỉ có '+sl+' vật phẩm');return}
- if(GE){const g=CT.find(x=>x.id==GE);if(g){g.item=it;g.sl=sl;g.units=GS.slice()}}else CT.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),item:it,sl:sl,units:GS.slice()});
+ if(GE){const g=CT.find(x=>x.id==GE);if(g){g.item=it;g.sl=sl;g.units=GS.slice();g.got=(g.got||[]).filter(d=>GS.includes(d))}}else CT.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),item:it,sl:sl,units:GS.slice(),got:[]});
  persist();gReset();gR();toast('Đã lưu chương trình')}
 function gEdit(id){const g=CT.find(x=>x.id==id);if(!g)return;GE=id;GS=g.units.filter(d=>uOf(d));$('gi').value=g.item;$('gs').value=g.sl||'';$('gft').textContent='Sửa chương trình';$('gsave').textContent='Lưu';$('gcan').classList.remove('hide');gChips();scrollTo(0,0)}
 function gDel(id){if(gArm!==id){gArm=id;clearTimeout(gDel.t);gDel.t=setTimeout(()=>{gArm=null;gR()},3500);gR();return}gArm=null;CT=CT.filter(x=>x.id!=id);if(GE==id)gReset();persist();gR()}
@@ -472,8 +474,8 @@ let duq=null;
 function duReset(){duq=null;clearTimeout(duReset.t);$('delu').textContent='Xoá hoàn toàn đơn vị này'}
 function uDelHere(){const u=uOf($('dv').value);if(!u)return;const n=DB.filter(r=>r.dv==u.dv).length;
  if(duq!==u.dv){duq=u.dv;$('delu').textContent='Chạm lại để xoá'+(n?' cả '+n+' lượt khảo sát':'')+' · không khôi phục được';clearTimeout(duReset.t);duReset.t=setTimeout(duReset,4000);return}
- duReset();DB=DB.filter(r=>r.dv!=u.dv);PL.forEach(p=>{p.order=p.order.filter(x=>x!=u.dv)});CT.forEach(g=>{g.units=g.units.filter(x=>x!=u.dv)});U.splice(U.indexOf(u),1);EX.delete(u.dv);back=0;reset();persist();render();toast('Đã xoá đơn vị')}
-function uDel(i){const u=U[i];if(!u)return;if(uc!=i){uc=i;uList();return}DB=DB.filter(r=>r.dv!=u.dv);PL.forEach(p=>{p.order=p.order.filter(x=>x!=u.dv)});CT.forEach(g=>{g.units=g.units.filter(x=>x!=u.dv)});U.splice(i,1);uc=-1;if(edit&&!DB.some(r=>r.id==edit)){reset();back=0}persist();uList();render()}
+ duReset();DB=DB.filter(r=>r.dv!=u.dv);PL.forEach(p=>{p.order=p.order.filter(x=>x!=u.dv)});CT.forEach(g=>{g.units=g.units.filter(x=>x!=u.dv);g.got=(g.got||[]).filter(x=>x!=u.dv)});U.splice(U.indexOf(u),1);EX.delete(u.dv);back=0;reset();persist();render();toast('Đã xoá đơn vị')}
+function uDel(i){const u=U[i];if(!u)return;if(uc!=i){uc=i;uList();return}DB=DB.filter(r=>r.dv!=u.dv);PL.forEach(p=>{p.order=p.order.filter(x=>x!=u.dv)});CT.forEach(g=>{g.units=g.units.filter(x=>x!=u.dv);g.got=(g.got||[]).filter(x=>x!=u.dv)});U.splice(i,1);uc=-1;if(edit&&!DB.some(r=>r.id==edit)){reset();back=0}persist();uList();render()}
 function nuOpts(){const k=$('nuK'),v=$('nuV'),ck=k.value,cv=v.value;k.innerHTML=KS.map(x=>`<option value="${eA(x)}">${eA(x)}</option>`).join('');v.innerHTML=RG.map(x=>`<option value="${eA(x)}">${eA(x)}</option>`).join('');k.value=KS.indexOf(ck)>-1?ck:KS[0];if(RG.indexOf(cv)>-1)v.value=cv}
 function nuOpen(i,cb){nuI=typeof i=='number'?i:-1;nuCb=typeof cb=='function'?cb:null;nuOpts();const u=nuI>=0?U[nuI]:null;$('nut').textContent=u?'Sửa đơn vị':'Thêm đơn vị mới';$('nun').value=u?u.dv:$('dv').value.trim();
  const k=u?u.kenh:lastK,v=u?u.kv:lastV;if(KS.indexOf(k)>-1)$('nuK').value=k;if(RG.indexOf(v)>-1)$('nuV').value=v;$('nue').textContent='';$('nu').classList.remove('hide');setTimeout(()=>$('nun').focus(),50)}
@@ -483,7 +485,7 @@ function nuSave(){const n=String($('nun').value||'').trim().replace(/\s+/g,' '),
  if(!k||!v){e.textContent='Chọn kênh và khu vực';return}
  if(U.some((x,j)=>j!=nuI&&x.dv.toLowerCase()==n.toLowerCase())){e.textContent='Đơn vị này đã có';return}
  const cb=nuCb;nuCb=null;lastK=k;lastV=v;
- if(nuI>=0){const u=U[nuI],o=u.dv;u.dv=n;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});CT.forEach(g=>{g.units=g.units.map(x=>x==o?n:x)});u.kenh=k;u.kv=v;DB.forEach(r=>{if(r.dv==o)r.dv=n});if($('dv').value.trim().toLowerCase()==o.toLowerCase())$('dv').value=n}
+ if(nuI>=0){const u=U[nuI],o=u.dv;u.dv=n;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});CT.forEach(g=>{g.units=g.units.map(x=>x==o?n:x);g.got=(g.got||[]).map(x=>x==o?n:x)});u.kenh=k;u.kv=v;DB.forEach(r=>{if(r.dv==o)r.dv=n});if($('dv').value.trim().toLowerCase()==o.toLowerCase())$('dv').value=n}
  else{U.push({dv:n,kenh:k,kv:v});$('dv').value=n}
  persist();$('nu').classList.add('hide');if(!$('um').classList.contains('hide'))uList();render();if(cb)cb()}
 
@@ -525,11 +527,12 @@ function xlsxFiles(){
  const hx=c=>'FF'+String(c).replace('#','').toUpperCase(),cl=i=>String.fromCharCode(65+i),
   x=t=>String(t==null?'':t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const NR=RG.length,rows=[],st=[],mg=[];
- CT.forEach(g=>{const n=gCap(g.sl),r=rows.length+1;rows.push(['','','','','','','CT: '+g.item,'SL: '+(n||g.units.length),'Còn lại: '+(n?Math.max(0,n-g.units.length):0),'']);st.push([0,0,0,0,0,0,8+NR,8+NR,8+NR,0])});
+ const hts={},ln=(t,w)=>String(t||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/(w*0.85))),0);
+ CT.forEach(g=>{const n=gCap(g.sl),r=rows.length+1;rows.push(['','','','','','','CT: '+g.item,'SL: '+(n||g.units.length),'Còn lại: '+(n?Math.max(0,n-g.units.length):0),'']);st.push([0,0,0,0,0,0,8+NR,8+NR,8+NR,0]);
+  RG.forEach(v=>g.units.filter(d=>{const u=uOf(d);return u&&u.kv==v}).forEach(d=>{const ok=(g.got||[]).includes(d);rows.push(['','','','','','',d,ok?'☑':'☐','','']);st.push([0,0,0,0,0,0,2,ok?6+NR:5+NR,0,0]);hts[rows.length]=ln(d,28)*15+3}))});
  const TOP=rows.length,pg=u=>CT.filter(g=>g.units.includes(u.dv)).map(g=>g.item).join(', ');
  rows.push(['Khu vực','Kênh','Đơn vị','Tình trạng','Liên hệ','Ngày','Ghi chú','','','Chương trình']);st.push([1,1,1,1,1,1,1,1,1,1]);mg.push(`<mergeCell ref="G${rows.length}:I${rows.length}"/>`);
- const hts={},ln=(t,w)=>String(t||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/(w*0.85))),0);
- const ks=KS.concat(U.map(u=>u.kenh)).filter((k,i,a)=>a.indexOf(k)==i);
+  const ks=KS.concat(U.map(u=>u.kenh)).filter((k,i,a)=>a.indexOf(k)==i);
  RG.forEach((v,vi)=>{const r0=rows.length;ks.forEach(k=>U.filter(u=>u.kv==v&&u.kenh==k).forEach(u=>{
   DB.filter(r=>r.dv==u.dv).sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||'')||b.ts-a.ts).forEach((r,ri)=>{
    const pr=ri==0?pg(u):'';rows.push([rows.length==r0?v:'',k,u.dv,TT[u.tt]||'',u.lh||'',D(r.ngay),r.gc||'','','',pr]);st.push([5+vi,5+NR,2,u.tt=='dang'?6+NR:u.tt=='chua'?7+NR:5+NR,2,5+NR,2,2,2,2]);mg.push(`<mergeCell ref="G${rows.length}:I${rows.length}"/>`);hts[rows.length]=Math.max(ln(u.dv,28),ln(u.lh,34),ln(r.gc,60),ln(pr,26))*15+3})}));
@@ -537,7 +540,7 @@ function xlsxFiles(){
  if(rows.length<=TOP+1)return null;
  const sd=rows.map((r,i)=>`<row r="${i+1}"${hts[i+1]?` ht="${hts[i+1]}" customHeight="1"`:''}>`+r.map((v,j)=>v===''?`<c r="${cl(j)}${i+1}" s="${st[i][j]}"/>`:`<c r="${cl(j)}${i+1}" s="${st[i][j]}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`).join('')+'</row>').join('');
  const W=[13,9,28,14,34,11,30,15,15,26],NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
- const sheet=XH+`<worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="${TOP+1}" topLeftCell="A${TOP+2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData>${mg.length?`<mergeCells count="${mg.length}">${mg.join('')}</mergeCells>`:''}</worksheet>`;
+ const sheet=XH+`<worksheet ${NS}><sheetViews><sheetView workbookViewId="0">${TOP+1<=6?`<pane ySplit="${TOP+1}" topLeftCell="A${TOP+2}" activePane="bottomLeft" state="frozen"/>`:''}</sheetView></sheetViews><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData>${mg.length?`<mergeCells count="${mg.length}">${mg.join('')}</mergeCells>`:''}</worksheet>`;
  const xf=(f,fl,b,c)=>`<xf numFmtId="0" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${c?'horizontal="center" ':''}vertical="${c?'center':'top'}" wrapText="1"/></xf>`;
  const fo=(b,c)=>`<font>${b?'<b/>':''}<sz val="11"/>${c?`<color rgb="${c}"/>`:''}<name val="Calibri"/></font>`;
  const styles=XH+`<styleSheet ${NS}><fonts count="5">${fo(0)}${fo(1)}${fo(1,'FFFFFFFF')}${fo(1,'FF1E7A3C')}${fo(1,'FFD12A2A')}</fonts><fills count="${4+RG.length}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E7A3C"/><bgColor indexed="64"/></patternFill></fill>${RG.map(v=>`<fill><patternFill patternType="solid"><fgColor rgb="${hx(colOf(v))}"/><bgColor indexed="64"/></patternFill></fill>`).join('')}<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left','right','top','bottom'].map(e=>`<${e} style="thin"><color rgb="FFBBBBBB"/></${e}>`).join('')}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${9+RG.length}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(2,2,1,1)}${xf(0,0,1)}${xf(3,0,1)}${xf(4,0,1)}${RG.map((v,i)=>xf(1,3+i,1,1)).join('')}${xf(0,0,1,1)}${xf(3,0,1,1)}${xf(4,0,1,1)}${xf(1,3+RG.length,1,1)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
