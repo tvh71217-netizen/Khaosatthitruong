@@ -217,7 +217,7 @@ function svGo(k){const x=SV;svNo();if(!x)return;
  if(x.kind=='ren'){if(k==1){renU(x.o,x.dv,lhN($('lh').value),$('tt').value);doSave(uOf(x.dv),false)}
   else{$('lh').value='';$('tt').value='';fU=null;nuOpen(undefined,()=>save(true));if(KS.indexOf(x.o.kenh)>-1)$('nuK').value=x.o.kenh;if(RG.indexOf(x.o.kv)>-1)$('nuV').value=x.o.kv}}
  else doSave(x.u,k==1)}
-function renU(u,n,lh,tt){const o=u.dv;u.dv=n;u.lh=lh;u.tt=tt;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});CT.forEach(g=>{g.units=g.units.map(x=>x==o?n:x)});DB.forEach(r=>{if(r.dv==o)r.dv=n});fU=n}
+function renU(u,n,lh,tt){const o=u.dv;u.dv=n;u.lh=lh;u.tt=tt;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});CT.forEach(g=>{g.units=g.units.map(x=>x==o?n:x)});AR.forEach(a=>{if(a.dv==o)a.dv=n});DB.forEach(r=>{if(r.dv==o)r.dv=n});fU=n}
 function save(force){const dv=$('dv').value.trim(),ngay=$('ngay').value,g=$('gh');
  if(!dv){g.textContent='Nhập tên đơn vị';$('dv').focus();return}
  if(!ngay){g.textContent='Chọn ngày khảo sát';return}
@@ -234,15 +234,16 @@ function save(force){const dv=$('dv').value.trim(),ngay=$('ngay').value,g=$('gh'
 function doSave(u,upd){const ngay=$('ngay').value,g=$('gh');
  g.textContent='';if(upd){const n=$('dv').value.trim();if(n&&n!==u.dv&&n.toLowerCase()==u.dv.toLowerCase())renU(u,n,lhN($('lh').value),$('tt').value);else{u.lh=lhN($('lh').value);u.tt=$('tt').value}}
  else{$('lh').value=u.lh||'';$('tt').value=u.tt||'';ttCol()}
- if(back==2&&!edit&&!$('gc').value.trim()&&!cur.anh.some(Boolean)){back=0;persist();reset();render();toast('Chưa ghi gì nên chưa tính là đã báo cáo');goPlan(u.dv);return}
+ if(back==2&&!edit&&!$('gc').value.trim()&&!cur.anh.some(Boolean)&&!AR.some(a=>a.dv==u.dv&&a.ngay==ngay)){back=0;persist();reset();render();toast('Chưa ghi gì nên chưa tính là đã báo cáo');goPlan(u.dv);return}
  const r={id:edit||String(Date.now()),ts:Date.now(),dv:u.dv,ngay,gc:$('gc').value.trim(),anh:cur.anh.filter(Boolean),am:((DB.find(x=>x.id==edit)||{}).am||[]).slice()};
+ {const mine=AR.filter(a=>a.dv==u.dv&&a.ngay==ngay);if(mine.length){r.am=r.am.concat(mine.map(a=>({id:a.id,dur:a.dur,ts:a.ts})));AR=AR.filter(a=>mine.indexOf(a)<0)}}
  if(edit){const o=DB.find(x=>x.id==edit);if(o)r.ts=o.ts;DB=DB.map(x=>x.id==edit?r:x)}else DB.unshift(r);
  if(r.gc||r.anh.length||r.am.length){let pl=PL.find(x=>x.ngay==ngay&&x.kv==u.kv);if(!pl){pl={id:String(Date.now()),ngay,kv:u.kv,order:[]};PL.push(pl)}if(!pl.order.includes(u.dv))pl.order.push(u.dv)}
  const bk=back;back=0;persist();reset();render();toast('Đã lưu');if(bk==1)goSum(u.dv);else if(bk==2)goPlan(u.dv)}
 function goSum(n){SM='kv';const u=uOf(n);if(u)VC=u.kv;tab(2);scrollTo(0,0);const el=[...document.querySelectorAll('#sumv .un')].find(e=>e.dataset.u==n);if(el)setTimeout(()=>{el.scrollIntoView({block:'start'});el.classList.remove('qf');void el.offsetWidth;el.classList.add('qf')},50)}
 function cancelEdit(){const n=$('dv').value.trim(),bk=back;back=0;reset();if(bk==1&&uOf(n))goSum(n);else if(bk==2)goPlan(n)}
 let back=0;
-function ed(id){const r=DB.find(x=>x.id==id);if(!r)return;back=!$('p2').classList.contains('hide')?1:!$('p3').classList.contains('hide')?2:0;tab(1);edit=id;dq=null;cur={anh:[null,null,null]};(r.anh||[]).slice(0,3).forEach((a,i)=>cur.anh[i]=a);const eu=uOf(r.dv)||{};fU=r.dv;$('dv').value=r.dv;$('lh').value=eu.lh||'';$('tt').value=eu.tt||'';ttCol();$('ngay').value=r.ngay;$('gc').value=r.gc||'';photos();$('save').textContent='Lưu';$('cancel').textContent='Huỷ sửa';$('cancel').classList.remove('hide');dvInfo();scrollTo(0,0)}
+function ed(id){const r=DB.find(x=>x.id==id);if(!r)return;back=!$('p2').classList.contains('hide')?1:!$('p3').classList.contains('hide')?2:0;tab(1);edit=id;dq=null;cur={anh:[null,null,null]};(r.anh||[]).slice(0,3).forEach((a,i)=>cur.anh[i]=a);const eu=uOf(r.dv)||{};fU=r.dv;$('dv').value=r.dv;$('lh').value=eu.lh||'';$('tt').value=eu.tt||'';ttCol();$('ngay').value=r.ngay;$('gc').value=r.gc||'';photos();$('save').textContent='Lưu';$('cancel').textContent='Huỷ sửa';$('cancel').classList.remove('hide');dvInfo();amForm();scrollTo(0,0)}
 function del(id){if(dq!==id){dq=id;render();return}DB=DB.filter(x=>x.id!=id);dq=null;if(edit==id){reset();back=0}persist();render();toast('Đã xoá')}
 
 /* ---- lịch sử theo ngày (cuối tab Thống kê) ---- */
@@ -315,6 +316,7 @@ function sum(){
  const mk=ymd(Date.now()).slice(0,7),nm=DB.filter(r=>{const u=uOf(r.dv);return u&&u.kv==VC&&(r.ngay||'').slice(0,7)==mk}).length;
  $('sumv').innerHTML=(h||'<div class="card"><small>Chưa có khảo sát cho khu vực này</small></div>')+`<div class="card"><b>Tổng ${eA(VC)}</b><div class="sum"><span>Số đơn vị đã khảo sát</span><b>${units.length}</b></div><div class="sum"><span>Tổng số lượt khảo sát</span><b>${nl}</b></div><div class="sum"><span>Lượt khảo sát tháng ${mk.slice(5)}/${mk.slice(0,4)}</span><b>${nm}</b></div></div>`}
 
+$('dv').addEventListener('input',()=>amForm());$('ngay').addEventListener('change',()=>amForm());
 /* ---- tab Chương trình (tặng quà) ---- */
 let PS=1,GS=[],GE=null,gq='',gv='',gArm=null;
 function subTab(n,q){PS=n;$('s1').classList.toggle('on',n==1);$('s2').classList.toggle('on',n==2);$('p3a').classList.toggle('hide',n!=1);$('p3b').classList.toggle('hide',n!=2);if(q)return;if(n==1)plan();else{gR();scrollTo(0,0)}}
@@ -361,7 +363,7 @@ function plan(){
  const secs=gs.map(p=>{const O=p.order,pd=O.filter(d=>pHas(d,PD)).length,ki=RG.indexOf(p.kv),vis=[],dn2=[];
   O.forEach((d,i)=>{pHas(d,PD)?dn2.push(i):vis.push(i)});pVisG[p.kv]=vis;nv+=vis.length;
   const rows=dn2.concat(vis).map((oi)=>{const d=O[oi],u=uOf(d),r=pHas(d,PD);
-   return `<div class="pu${r?' done':''}" data-u="${eA(d)}" data-kv="${eA(p.kv)}"><div class="ps"${pq1==='rm:'+d?' data-rm="1"':''}><div class="pm"><span class="pn ${r?'done':''}">${r?'✓':(++num)}</span><div class="pt"><b>${(i=>i<0?'':eA(d.slice(0,i+1)))(d.lastIndexOf(' '))}<span style="white-space:nowrap">${eA(d.slice(d.lastIndexOf(' ')+1))}${u.tt?`<span class="dot ${u.tt}" title="${eA(TT[u.tt]||'')}"></span>`:''}</span></b>${gF(d)}</div><div class="pc">${r?`<button class="pb o" onclick="ed('${r.id}')">Xem</button>`:`<button class="pb" onclick="pRep(${oi},${ki})">Nhập</button>`}${REC&&REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD?`<button class="pb rec" onclick="amP(${oi},${ki})">⏹ <span class="amt2">0:00</span></button>`:`<button class="pb o" onclick="amP(${oi},${ki})">${MIC} Ghi âm</button>`}</div></div><button class="lk" style="color:${pq1==='rm:'+d?'var(--red)':'var(--mu)'};font-weight:${pq1==='rm:'+d?'700':'400'}" onclick="pRm(${oi},${ki})">${pq1==='rm:'+d?'Chạm lại để bỏ':'Bỏ'}</button></div>${r?amH(r):''}</div>`}).join('');
+   return `<div class="pu${r?' done':''}" data-u="${eA(d)}" data-kv="${eA(p.kv)}"><div class="ps"${pq1==='rm:'+d?' data-rm="1"':''}><div class="pm"><span class="pn ${r?'done':''}">${r?'✓':(++num)}</span><div class="pt"><b>${(i=>i<0?'':eA(d.slice(0,i+1)))(d.lastIndexOf(' '))}<span style="white-space:nowrap">${eA(d.slice(d.lastIndexOf(' ')+1))}${u.tt?`<span class="dot ${u.tt}" title="${eA(TT[u.tt]||'')}"></span>`:''}</span></b>${gF(d)}</div><div class="pc">${r?`<button class="pb o" onclick="ed('${r.id}')">Xem</button>`:`<button class="pb" onclick="pRep(${oi},${ki})">Nhập</button>`}${REC&&REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD?`<button class="pb rec" onclick="amP(${oi},${ki})">⏹ <span class="amt2">0:00</span></button>`:`<button class="pb o" onclick="amP(${oi},${ki})">${MIC} Ghi âm</button>`}</div></div><button class="lk" style="color:${pq1==='rm:'+d?'var(--red)':'var(--mu)'};font-weight:${pq1==='rm:'+d?'700':'400'}" onclick="pRm(${oi},${ki})">${pq1==='rm:'+d?'Chạm lại để bỏ':'Bỏ'}</button></div>${r?amH(r):''}${amT(d)}</div>`}).join('');
   return `<div class="card psec" data-sec="${eA(p.kv)}" style="padding:0;overflow:hidden"><div class="kv" style="background:${colOf(p.kv)}"><span>${eA(p.kv)}</span><span style="font-size:14px">${pd}/${O.length} đã báo cáo</span></div><div style="padding:4px 12px 12px"><div>${rows}</div>`+(rows?'':`<small style="display:block;padding:8px 0">${O.length?'Đã báo cáo xong tất cả đơn vị.':'Chưa có đơn vị nào trong khu vực này'}</small>`)+(O.length?`<button class="btn s" onclick="mvOpen(${ki})">Dời khu vực này sang ngày khác</button>`:'')+(O.length?`<button class="btn s" style="color:var(--red)" onclick="pClr(${ki})">${pq1==='clr:'+ki?'Chạm lại để xoá lịch trình':'Xoá lịch trình khu vực này'}</button>`:'')+`</div></div>`}).join('');
  if(nv>1||gs.length>1)h+='<small style="display:block;color:var(--mu);margin:2px 12px 8px">Nhấn giữ một đơn vị rồi kéo lên/xuống để đổi thứ tự. Nhấn giữ tên khu vực rồi kéo để đổi khu vực đi trước/sau.</small>';
  if(AMERR)h+=`<small class="no" style="display:block;margin:0 12px 8px">${eA(AMERR)}</small>`;h+=secs||`<div class="card"><small>Chưa có đơn vị nào trong lịch trình này</small></div>`;
@@ -396,7 +398,7 @@ function pRm(i,ki){const p=pOf(RG[ki]);if(!p||!p.order[i])return;const k='rm:'+p
 function pClr(ki){const p=pOf(RG[ki]);if(!p)return;if(pq1!=='clr:'+ki){pArm('clr:'+ki);return}pq1=null;PL=PL.filter(x=>x!==p);persist();plan()}
 function pRep(i,ki){const p=pOf(RG[ki]);if(!p)return;const d=p.order[i],u=uOf(d);if(!u)return;
  tab(1);reset();fU=d;$('dv').value=d;$('lh').value=u.lh||'';$('tt').value=u.tt||'';ttCol();dvInfo();$('ngay').value=PD;
- back=2;$('cancel').textContent='← Về lịch trình';$('cancel').classList.remove('hide');scrollTo(0,0)}
+ back=2;$('cancel').textContent='← Về lịch trình';$('cancel').classList.remove('hide');amForm();scrollTo(0,0)}
 function goPlan(n){subTab(1,1);tab(3);scrollTo(0,0);const rs=[...document.querySelectorAll('#plv .pu')];let el=rs.find(e=>e.dataset.u==n);
  if(!el){const p=PL.find(x=>x.ngay==PD&&x.order.includes(n));if(p){const i=p.order.indexOf(n),c=p.order.slice(i+1).concat(p.order.slice(0,Math.max(i,0))),nx=c.find(d=>rs.some(e=>e.dataset.u==d));el=rs.find(e=>e.dataset.u==nx)}}
  if(el)setTimeout(()=>{el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('qf');void el.offsetWidth;el.classList.add('qf')},50)}
@@ -590,8 +592,9 @@ const amPut=(id,v)=>amTx('readwrite',s=>s.put(v,id)),amGet=id=>amTx('readonly',s
 function amGC(){amKeys().then(ks=>{const u=new Set();DB.forEach(r=>(r.am||[]).forEach(a=>u.add(a.id)));AR.forEach(a=>u.add(a.id));if(REC)u.add(REC.id);PEND.forEach(x=>u.add(x));(ks||[]).forEach(k=>{if(!u.has(k))amDel(k)})}).catch(()=>{})}
 const amBtn=(a,i)=>`<button class="ab" data-id="${eA(a.id)}" onclick="amPlay('${eA(a.id)}',this)">▶ Ghi âm ${i+1}${fmtT(a.dur)}${a.ts?' · '+(d=>p2(d.getHours())+':'+p2(d.getMinutes())+' '+p2(d.getDate())+'/'+p2(d.getMonth()+1))(new Date(a.ts)):''}</button>`;
 function amH(r){const L=r.am||[];return L.length?`<div class="am">${L.map(amBtn).join('')}</div>`:''}
-function amForm(){const e=$('amf');if(!e)return;const L=AR;
- e.innerHTML=L.map((a,i)=>`<div class="ar">${amBtn(a,i)}<button class="ax" onclick="amRm(${i})">Xoá</button></div>`).join('')+
+const amT=d=>{const L=AR.filter(a=>a.dv==d&&a.ngay==PD);return L.length?`<div class="am">${L.map(amBtn).join('')}</div>`:''};
+function amForm(){const e=$('amf');if(!e)return;const cd=$('dv').value.trim(),cn=$('ngay').value;let k=0;
+ e.innerHTML=AR.map((a,i)=>(!a.dv||(a.dv==cd&&a.ngay==cn))?`<div class="ar">${amBtn(a,k++)}<button class="ax" onclick="amRm(${i})">Xoá</button></div>`:'').join('')+
   (REC?`<button class="btn rec" onclick="amStop()">⏹ Dừng ghi âm · <span id="amt">0:00</span></button>`:`<button class="btn s" onclick="amStart()">${MIC} Ghi âm mới</button>`)+(AMERR?`<small class="no" style="display:block;margin-top:6px">${eA(AMERR)}</small>`:'')}
 async function amStart(pl){if(REC)return;AMP=pl||null;
  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){amFail('App đang mở file này không cho truy cập micro (thiếu getUserMedia'+(window.isSecureContext?'':', trang không ở chế độ https')+'). Hãy mở file bằng Safari (lưu ý dữ liệu trong Safari tách riêng với app này).');return}
@@ -623,7 +626,7 @@ function amDone(R){clearInterval(R.iv);try{R.st.getTracks().forEach(t=>t.stop())
  const b=new Blob(R.ch,{type:R.mr.mimeType||'audio/mp4'});if(!b.size){amForm();amPR();toast('Không ghi được âm thanh');return}
  amSave(b,(Date.now()-R.t0)/1000,R.plan)}
 function amSave(b,dur,pl){const id='a'+Date.now()+Math.random().toString(36).slice(2,6),d=Math.round(dur||0);PEND.add(id);
- if(pl){b.arrayBuffer().then(buf=>amPut(id,{buf,type:b.type})).then(()=>{PEND.delete(id);let r=DB.filter(x=>x.dv==pl.dv&&x.ngay==pl.ngay).sort((a,c)=>c.ts-a.ts)[0];if(!r){r={id:String(Date.now()),ts:Date.now(),dv:pl.dv,ngay:pl.ngay,gc:'',anh:[],am:[]};DB.unshift(r)}(r.am=r.am||[]).push({id,dur:d});persist();render();toast('Đã ghi âm cho '+pl.dv)}).catch(()=>{PEND.delete(id);amPR();toast('Không lưu được ghi âm (bộ nhớ trình duyệt)')});return}
+ if(pl){b.arrayBuffer().then(buf=>amPut(id,{buf,type:b.type})).then(()=>{PEND.delete(id);AR.push({id,dur:d,ts:Date.now(),dv:pl.dv,ngay:pl.ngay});persist();amForm();render();toast('Đã ghi âm cho '+pl.dv)}).catch(()=>{PEND.delete(id);amPR();toast('Không lưu được ghi âm (bộ nhớ trình duyệt)')});return}
  AR.push({id,dur:d,ts:Date.now()});amForm();
  b.arrayBuffer().then(buf=>amPut(id,{buf,type:b.type})).then(()=>{PEND.delete(id);persist();toast('Đã ghi âm')}).catch(()=>{PEND.delete(id);AR=AR.filter(a=>a.id!=id);amForm();toast('Không lưu được ghi âm (bộ nhớ trình duyệt)')})}
 function amP(oi,ki){const p=pOf(RG[ki]);if(!p||!p.order[oi])return;const d=p.order[oi];
