@@ -122,7 +122,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 <div id="p3b" class="hide">
 <div class="card"><b id="gft">Thêm chương trình tặng quà</b>
 <label>Vật phẩm</label><input id="gi" placeholder="VD: Nón bảo hiểm, Áo thun…" autocomplete="off">
-<label>Số lượng (mỗi đơn vị)</label><input id="gs" placeholder="VD: 2" autocomplete="off">
+<label>Tổng số lượng vật phẩm đang có (mỗi đơn vị được tặng trừ 1)</label><input id="gs" inputmode="numeric" placeholder="VD: 20" autocomplete="off" oninput="gChips()">
 <label>Đơn vị được tặng</label><button class="btn s" id="gpick" style="margin-top:0" onclick="gkOpen()">Chọn đơn vị</button>
 <div id="gch" style="margin-top:4px"></div>
 <button class="btn" id="gsave" onclick="gSave()">Thêm chương trình</button>
@@ -318,26 +318,27 @@ function sum(){
 /* ---- tab Chương trình (tặng quà) ---- */
 let PS=1,GS=[],GE=null,gq='',gv='',gArm=null;
 function subTab(n,q){PS=n;$('s1').classList.toggle('on',n==1);$('s2').classList.toggle('on',n==2);$('p3a').classList.toggle('hide',n!=1);$('p3b').classList.toggle('hide',n!=2);if(q)return;if(n==1)plan();else{gR();scrollTo(0,0)}}
-const gTxt=g=>eA(g.item)+(String(g.sl||'').trim()?' ×'+eA(String(g.sl).trim()):'');
-function gF(d){const L=CT.filter(g=>g.units.includes(d));return L.length?`<div class="gf">🎁 ${L.map(gTxt).join(' · ')}</div>`:''}
-function gChips(){$('gch').innerHTML=GS.length?GS.map(d=>{const u=uOf(d);return `<span class="chip" style="background:${u?colOf(u.kv):'var(--bd)'}">${eA(d)}</span>`}).join(''):'';$('gpick').textContent=GS.length?'Đã chọn '+GS.length+' đơn vị · chạm để sửa':'Chọn đơn vị'}
+const gCap=v=>{const n=parseInt(String(v||'').trim(),10);return n>0?n:0};
+const gTxt=g=>eA(g.item)+(gCap(g.sl)?' ×'+gCap(g.sl):'');
+function gF(d){const L=CT.filter(g=>g.units.includes(d));return L.length?`<div class="gf">🎁 ${L.map(g=>eA(g.item)+' ×1').join(' · ')}</div>`:''}
+function gChips(){$('gch').innerHTML=GS.length?GS.map(d=>{const u=uOf(d);return `<span class="chip" style="background:${u?colOf(u.kv):'var(--bd)'}">${eA(d)}</span>`}).join(''):'';const c=gCap($('gs').value);$('gpick').textContent=GS.length?'Đã chọn '+GS.length+(c?'/'+c:'')+' đơn vị · chạm để sửa':'Chọn đơn vị'}
 function gR(){CT.forEach(g=>{g.units=g.units.filter(d=>uOf(d))});gChips();
  $('glv').innerHTML=CT.length?CT.map(g=>{const by={};g.units.forEach(d=>{const u=uOf(d);(by[u.kv]=by[u.kv]||[]).push(d)});
   const chips=RG.filter(v=>by[v]).map(v=>by[v].map(d=>`<span class="chip" style="background:${colOf(v)}">${eA(d)}</span>`).join('')).join('');
-  return `<div class="card"><div class="lr"><b>🎁 ${gTxt(g)}</b><small>${g.units.length} đơn vị</small></div><div>${chips||'<small>Chưa có đơn vị nào</small>'}</div><div class="g2"><button class="btn s" onclick="gEdit('${g.id}')">Sửa</button><button class="btn s" style="color:var(--red)" onclick="gDel('${g.id}')">${gArm===g.id?'Chạm lại để xoá':'Xoá'}</button></div></div>`}).join(''):'<div class="card"><small>Chưa có chương trình nào</small></div>'}
+  return `<div class="card"><div class="lr"><b>🎁 ${eA(g.item)}</b><small>${gCap(g.sl)?'Còn '+Math.max(0,gCap(g.sl)-g.units.length)+'/'+gCap(g.sl):g.units.length+' đơn vị'}</small></div><small style="display:block">Đã tặng ${g.units.length} đơn vị (mỗi đơn vị 1)</small><div>${chips||'<small>Chưa có đơn vị nào</small>'}</div><div class="g2"><button class="btn s" onclick="gEdit('${g.id}')">Sửa</button><button class="btn s" style="color:var(--red)" onclick="gDel('${g.id}')">${gArm===g.id?'Chạm lại để xoá':'Xoá'}</button></div></div>`}).join(''):'<div class="card"><small>Chưa có chương trình nào</small></div>'}
 function gReset(){GE=null;GS=[];$('gi').value='';$('gs').value='';$('gft').textContent='Thêm chương trình tặng quà';$('gsave').textContent='Thêm chương trình';$('gcan').classList.add('hide');gChips()}
-function gSave(){const it=$('gi').value.trim().replace(/\s+/g,' '),sl=$('gs').value.trim();
- if(!it){toast('Nhập tên vật phẩm');return}if(!GS.length){toast('Chọn ít nhất một đơn vị để tặng');return}
+function gSave(){const it=$('gi').value.trim().replace(/\s+/g,' '),sl=String(gCap($('gs').value)||'');
+ if(!it){toast('Nhập tên vật phẩm');return}if(!sl){toast('Nhập tổng số lượng vật phẩm');return}if(!GS.length){toast('Chọn ít nhất một đơn vị để tặng');return}if(GS.length>+sl){toast('Đã chọn '+GS.length+' đơn vị nhưng chỉ có '+sl+' vật phẩm');return}
  if(GE){const g=CT.find(x=>x.id==GE);if(g){g.item=it;g.sl=sl;g.units=GS.slice()}}else CT.push({id:String(Date.now())+Math.random().toString(36).slice(2,6),item:it,sl:sl,units:GS.slice()});
  persist();gReset();gR();toast('Đã lưu chương trình')}
 function gEdit(id){const g=CT.find(x=>x.id==id);if(!g)return;GE=id;GS=g.units.filter(d=>uOf(d));$('gi').value=g.item;$('gs').value=g.sl||'';$('gft').textContent='Sửa chương trình';$('gsave').textContent='Lưu';$('gcan').classList.remove('hide');gChips();scrollTo(0,0)}
 function gDel(id){if(gArm!==id){gArm=id;clearTimeout(gDel.t);gDel.t=setTimeout(()=>{gArm=null;gR()},3500);gR();return}gArm=null;CT=CT.filter(x=>x.id!=id);if(GE==id)gReset();persist();gR()}
-function gkOpen(){gq='';$('gkq').value='';if(gv&&RG.indexOf(gv)<0)gv='';$('gkv').innerHTML='<option value="">Tất cả khu vực</option>'+RG.map(v=>`<option value="${eA(v)}"${v==gv?' selected':''}>${eA(v)}</option>`).join('');gkR();$('gk').classList.remove('hide')}
+function gkOpen(){if(!gCap($('gs').value)){toast('Nhập tổng số lượng vật phẩm trước');$('gs').focus();return}gq='';$('gkq').value='';if(gv&&RG.indexOf(gv)<0)gv='';$('gkv').innerHTML='<option value="">Tất cả khu vực</option>'+RG.map(v=>`<option value="${eA(v)}"${v==gv?' selected':''}>${eA(v)}</option>`).join('');gkR();$('gk').classList.remove('hide')}
 function gkClose(){$('gk').classList.add('hide');gChips()}
 function gkL(){const q=qN(gq).trim();return U.filter(u=>(!gv||u.kv==gv)&&(!q||qN(u.dv).includes(q)))}
-function gkR(){const L=gkL();$('gkl').innerHTML=L.map(u=>{const on=GS.includes(u.dv);return `<div class="row" style="align-items:center;cursor:pointer" onclick="gkT(${U.indexOf(u)})"><span class="pn ${on?'done':'off'}">${on?'✓':''}</span><span style="flex:1;min-width:0"><b>${eA(u.dv)}</b><br><small>${eA(u.kv)}</small></span></div>`}).join('')||'<small>Không có đơn vị phù hợp</small>';$('gkn').textContent='Xong ('+GS.length+')'}
-function gkT(i){const u=U[i];if(!u)return;const k=GS.indexOf(u.dv);k<0?GS.push(u.dv):GS.splice(k,1);gkR()}
-function gkAll(){gkL().forEach(u=>{if(!GS.includes(u.dv))GS.push(u.dv)});gkR()}
+function gkR(){const L=gkL();$('gkl').innerHTML=L.map(u=>{const on=GS.includes(u.dv);return `<div class="row" style="align-items:center;cursor:pointer" onclick="gkT(${U.indexOf(u)})"><span class="pn ${on?'done':'off'}">${on?'✓':''}</span><span style="flex:1;min-width:0"><b>${eA(u.dv)}</b><br><small>${eA(u.kv)}</small></span></div>`}).join('')||'<small>Không có đơn vị phù hợp</small>';$('gkn').textContent='Xong ('+GS.length+'/'+gCap($('gs').value)+' · còn '+Math.max(0,gCap($('gs').value)-GS.length)+')'}
+function gkT(i){const u=U[i];if(!u)return;const k=GS.indexOf(u.dv);if(k<0){if(GS.length>=gCap($('gs').value)){toast('Đã hết vật phẩm');return}GS.push(u.dv)}else GS.splice(k,1);gkR()}
+function gkAll(){const cap=gCap($('gs').value);let cut=0;gkL().forEach(u=>{if(!GS.includes(u.dv)){if(GS.length<cap)GS.push(u.dv);else cut++}});if(cut)toast('Hết vật phẩm, còn '+cut+' đơn vị chưa được chọn');gkR()}
 function gkNone(){const s=new Set(gkL().map(u=>u.dv));GS=GS.filter(d=>!s.has(d));gkR()}
 
 /* ---- tab Lịch trình ---- */
