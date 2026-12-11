@@ -236,8 +236,9 @@ function doSave(u,upd){const ngay=$('ngay').value,g=$('gh');
  else{$('lh').value=u.lh||'';$('tt').value=u.tt||'';ttCol()}
  if(back==2&&!edit&&!$('gc').value.trim()&&!cur.anh.some(Boolean)&&!AR.some(a=>a.dv==u.dv&&a.ngay==ngay)){back=0;persist();reset();render();toast('Chưa ghi gì nên chưa tính là đã báo cáo');goPlan(u.dv);return}
  const r={id:edit||String(Date.now()),ts:Date.now(),dv:u.dv,ngay,gc:$('gc').value.trim(),anh:cur.anh.filter(Boolean),am:((DB.find(x=>x.id==edit)||{}).am||[]).slice()};
+ const dr=edit?[]:amDraft(u.dv,ngay);dr.forEach(x=>{r.am=r.am.concat(x.am||[])});
  {const mine=AR.filter(a=>a.dv==u.dv&&a.ngay==ngay);if(mine.length){r.am=r.am.concat(mine.map(a=>({id:a.id,dur:a.dur,ts:a.ts})));AR=AR.filter(a=>mine.indexOf(a)<0)}}
- if(edit){const o=DB.find(x=>x.id==edit);if(o)r.ts=o.ts;DB=DB.map(x=>x.id==edit?r:x)}else DB.unshift(r);
+ if(edit){const o=DB.find(x=>x.id==edit);if(o)r.ts=o.ts;DB=DB.map(x=>x.id==edit?r:x)}else{DB=DB.filter(x=>dr.indexOf(x)<0);DB.unshift(r)}
  if(r.gc||r.anh.length||r.am.length){let pl=PL.find(x=>x.ngay==ngay&&x.kv==u.kv);if(!pl){pl={id:String(Date.now()),ngay,kv:u.kv,order:[]};PL.push(pl)}if(!pl.order.includes(u.dv))pl.order.push(u.dv)}
  const bk=back;back=0;persist();reset();render();toast('Đã lưu');if(bk==1)goSum(u.dv);else if(bk==2)goPlan(u.dv)}
 function goSum(n){SM='kv';const u=uOf(n);if(u)VC=u.kv;tab(2);scrollTo(0,0);const el=[...document.querySelectorAll('#sumv .un')].find(e=>e.dataset.u==n);if(el)setTimeout(()=>{el.scrollIntoView({block:'start'});el.classList.remove('qf');void el.offsetWidth;el.classList.add('qf')},50)}
@@ -346,6 +347,8 @@ function gkNone(){const s=new Set(gkL().map(u=>u.dv));GS=GS.filter(d=>!s.has(d))
 /* ---- tab Lịch trình ---- */
 const pCur=mk=>{let p=PL.find(x=>x.ngay==PD&&x.kv==PV);if(!p&&mk){p={id:String(Date.now()),ngay:PD,kv:PV,order:[]};PL.push(p)}return p};
 const pOf=kv=>PL.find(x=>x.ngay==PD&&x.kv==kv);
+const amDraft=(d,n)=>DB.filter(x=>x.dv==d&&x.ngay==n&&!(x.gc||'').trim()&&!(x.anh||[]).length&&(x.am||[]).length);
+let AMRL=[];
 const pHas=(d,n)=>DB.filter(r=>r.dv==d&&r.ngay==n&&(r.gc||'').trim()).sort((a,b)=>b.ts-a.ts)[0];
 function pDate(){pq1=null;PD=$('pd').value||ymd(Date.now());plan()}
 function pvSet(v){PV=v;pkR()}
@@ -593,8 +596,8 @@ function amGC(){amKeys().then(ks=>{const u=new Set();DB.forEach(r=>(r.am||[]).fo
 const amBtn=(a,i)=>`<button class="ab" data-id="${eA(a.id)}" onclick="amPlay('${eA(a.id)}',this)">▶ Ghi âm ${i+1}${fmtT(a.dur)}${a.ts?' · '+(d=>p2(d.getHours())+':'+p2(d.getMinutes())+' '+p2(d.getDate())+'/'+p2(d.getMonth()+1))(new Date(a.ts)):''}</button>`;
 function amH(r){const L=r.am||[];return L.length?`<div class="am">${L.map(amBtn).join('')}</div>`:''}
 const amT=d=>{const L=AR.filter(a=>a.dv==d&&a.ngay==PD);return L.length?`<div class="am">${L.map(amBtn).join('')}</div>`:''};
-function amForm(){const e=$('amf');if(!e)return;const cd=$('dv').value.trim(),cn=$('ngay').value,er=edit?DB.find(x=>x.id==edit):null,ra=er?(er.am||[]):[];let k=ra.length;
- e.innerHTML=ra.map((a,i)=>`<div class="ar">${amBtn(a,i)}<button class="ax" onclick="amRmR(${i})">Xoá</button></div>`).join('')+AR.map((a,i)=>(!a.dv||(a.dv==cd&&a.ngay==cn))?`<div class="ar">${amBtn(a,k++)}<button class="ax" onclick="amRm(${i})">Xoá</button></div>`:'').join('')+
+function amForm(){const e=$('amf');if(!e)return;const cd=$('dv').value.trim(),cn=$('ngay').value,er=edit?DB.find(x=>x.id==edit):null;AMRL=[];(er?[er]:amDraft(cd,cn)).forEach(r=>(r.am||[]).forEach((a,j)=>AMRL.push([r,j,a])));let k=AMRL.length;
+ e.innerHTML=AMRL.map((x,i)=>`<div class="ar">${amBtn(x[2],i)}<button class="ax" onclick="amRmR(${i})">Xoá</button></div>`).join('')+AR.map((a,i)=>(!a.dv||(a.dv==cd&&a.ngay==cn))?`<div class="ar">${amBtn(a,k++)}<button class="ax" onclick="amRm(${i})">Xoá</button></div>`:'').join('')+
   (REC?`<button class="btn rec" onclick="amStop()">⏹ Dừng ghi âm · <span id="amt">0:00</span></button>`:`<button class="btn s" onclick="amStart()">${MIC} Ghi âm mới</button>`)+(AMERR?`<small class="no" style="display:block;margin-top:6px">${eA(AMERR)}</small>`:'')}
 async function amStart(pl){if(REC)return;AMP=pl||null;
  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){amFail('App đang mở file này không cho truy cập micro (thiếu getUserMedia'+(window.isSecureContext?'':', trang không ở chế độ https')+'). Hãy mở file bằng Safari (lưu ý dữ liệu trong Safari tách riêng với app này).');return}
@@ -632,7 +635,7 @@ function amSave(b,dur,pl){const id='a'+Date.now()+Math.random().toString(36).sli
 function amP(oi,ki){const p=pOf(RG[ki]);if(!p||!p.order[oi])return;const d=p.order[oi];
  if(REC){if(REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD)amStop();else toast('Đang ghi âm ở nơi khác, hãy dừng trước');return}
  amStart({dv:d,ngay:PD})}
-function amRmR(i){const r=DB.find(x=>x.id==edit);if(!r||!r.am||!r.am[i])return;if(AU&&AU.id==r.am[i].id)amStopPlay();r.am.splice(i,1);persist();amForm();render()}
+function amRmR(i){const x=AMRL[i];if(!x)return;const r=x[0],a=x[2];if(AU&&AU.id==a.id)amStopPlay();r.am=(r.am||[]).filter(y=>y!==a);if(!edit&&!r.am.length)DB=DB.filter(y=>y!==r);persist();amForm();render()}
 function amRm(i){const a=AR[i];if(!a)return;if(AU&&AU.id==a.id)amStopPlay();AR.splice(i,1);amForm();persist()}
 function amStopPlay(){if(AU){try{AU.a.pause()}catch(e){}URL.revokeObjectURL(AU.url);if(AU.b&&AU.b.isConnected)AU.b.textContent=AU.l;AU=null}}
 async function amPlay(id,b){if(AU&&AU.id==id){amStopPlay();return}amStopPlay();
