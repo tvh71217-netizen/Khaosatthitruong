@@ -141,10 +141,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 <div class="g2"><div><label>Kênh mặc định (nếu thiếu)</label><select id="impK"></select></div><div><label>Khu vực mặc định (nếu thiếu)</label><select id="impV"></select></div></div>
 <small id="impi" style="display:block;margin-top:8px;color:var(--c2)"></small>
 <div class="g2"><button class="btn s" onclick="impClose()">Huỷ</button><button class="btn" style="margin-top:6px" onclick="impGo()">Nhập</button></div></div></div>
-<div id="nu" class="mo hide" onclick="if(event.target===this)nuClose()"><div class="mb"><b id="nut">Thêm đơn vị mới</b>
+<div id="nu" class="mo hide" onclick="if(event.target===this)nuClose()"><div class="mb" style="max-height:92vh;overflow:auto"><b id="nut">Thêm đơn vị mới</b>
 <label>Tên đơn vị</label><input id="nun">
 <div class="lr"><label>Kênh</label><button class="lk" onclick="kmOpen()">Quản lý</button></div><select id="nuK"></select>
 <div class="lr"><label>Khu vực</label><button class="lk" onclick="kvmOpen()">Quản lý</button></div><select id="nuV"></select>
+<label>Thông tin liên hệ (địa chỉ, SĐT)</label><textarea id="nul" rows="2"></textarea>
+<label>Tình trạng</label><select id="nutt" onchange="nuTtCol()"><option value="">— Chọn tình trạng —</option><option value="dang">Đang lấy hàng</option><option value="chua">Chưa lấy hàng</option></select>
 <small id="nue" class="no"></small>
 <div class="g2"><button class="btn s" onclick="nuClose()">Huỷ</button><button class="btn" style="margin-top:6px" onclick="nuSave()">Lưu</button></div></div></div>
 <div id="km" class="mo hide" style="z-index:10" onclick="if(event.target===this)kmClose()"><div class="mb" style="max-height:85vh;overflow:auto"><b>Quản lý kênh</b><div id="kml" style="margin:8px 0"></div><div style="display:flex;gap:6px"><input id="kmn" placeholder="Tên kênh mới (VD: Tạp hóa)" style="flex:1"><button class="btn" style="margin-top:0;width:auto;padding:0 16px" onclick="kmAdd()">Thêm</button></div><button class="btn s" onclick="kmClose()">Đóng</button></div></div>
@@ -478,15 +480,16 @@ function uDelHere(){const u=uOf($('dv').value);if(!u)return;const n=DB.filter(r=
 function uDel(i){const u=U[i];if(!u)return;if(uc!=i){uc=i;uList();return}DB=DB.filter(r=>r.dv!=u.dv);PL.forEach(p=>{p.order=p.order.filter(x=>x!=u.dv)});CT.forEach(g=>{g.units=g.units.filter(x=>x!=u.dv);g.got=(g.got||[]).filter(x=>x!=u.dv)});U.splice(i,1);uc=-1;if(edit&&!DB.some(r=>r.id==edit)){reset();back=0}persist();uList();render()}
 function nuOpts(){const k=$('nuK'),v=$('nuV'),ck=k.value,cv=v.value;k.innerHTML=KS.map(x=>`<option value="${eA(x)}">${eA(x)}</option>`).join('');v.innerHTML=RG.map(x=>`<option value="${eA(x)}">${eA(x)}</option>`).join('');k.value=KS.indexOf(ck)>-1?ck:KS[0];if(RG.indexOf(cv)>-1)v.value=cv}
 function nuOpen(i,cb,blank){nuI=typeof i=='number'?i:-1;nuCb=typeof cb=='function'?cb:null;nuOpts();const u=nuI>=0?U[nuI]:null;$('nut').textContent=u?'Sửa đơn vị':'Thêm đơn vị mới';$('nun').value=u?u.dv:(blank?'':$('dv').value.trim());
- const k=u?u.kenh:lastK,v=u?u.kv:lastV;if(blank&&!u){$('nuK').value=KS.indexOf(k)>-1?k:KS[0];$('nuV').value=RG.indexOf(v)>-1?v:RG[0]}else{if(KS.indexOf(k)>-1)$('nuK').value=k;if(RG.indexOf(v)>-1)$('nuV').value=v}$('nue').textContent='';$('nu').classList.remove('hide');setTimeout(()=>$('nun').focus(),50)}
+ const k=u?u.kenh:lastK,v=u?u.kv:lastV;if(blank&&!u){$('nuK').value=KS.indexOf(k)>-1?k:KS[0];$('nuV').value=RG.indexOf(v)>-1?v:RG[0]}else{if(KS.indexOf(k)>-1)$('nuK').value=k;if(RG.indexOf(v)>-1)$('nuV').value=v}$('nul').value=u?(u.lh||''):(blank?'':$('lh').value);$('nutt').value=u?(u.tt||''):(blank?'':$('tt').value);nuTtCol();$('nue').textContent='';$('nu').classList.remove('hide');setTimeout(()=>$('nun').focus(),50)}
+function nuTtCol(){const v=$('nutt').value;$('nutt').style.color=v=='dang'?'var(--pri)':v=='chua'?'var(--red)':'var(--tx)';$('nutt').style.fontWeight=v?'600':'400'}
 function nuClose(){nuCb=null;$('nu').classList.add('hide');const f=nuBack;nuBack=null;if(f)f()}
 function nuSave(){const n=String($('nun').value||'').trim().replace(/\s+/g,' '),k=$('nuK').value,v=$('nuV').value,e=$('nue');
  if(!n){e.textContent='Nhập tên đơn vị';$('nun').focus();return}
  if(!k||!v){e.textContent='Chọn kênh và khu vực';return}
  if(U.some((x,j)=>j!=nuI&&x.dv.toLowerCase()==n.toLowerCase())){e.textContent='Đơn vị này đã có';return}
- const cb=nuCb;nuCb=null;lastK=k;lastV=v;
- if(nuI>=0){const u=U[nuI],o=u.dv;u.dv=n;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});CT.forEach(g=>{g.units=g.units.map(x=>x==o?n:x);g.got=(g.got||[]).map(x=>x==o?n:x)});u.kenh=k;u.kv=v;DB.forEach(r=>{if(r.dv==o)r.dv=n});if($('dv').value.trim().toLowerCase()==o.toLowerCase())$('dv').value=n}
- else{U.push({dv:n,kenh:k,kv:v});$('dv').value=n}
+ const cb=nuCb;nuCb=null;lastK=k;lastV=v;const lh=lhN($('nul').value),tt=$('nutt').value;
+ if(nuI>=0){const u=U[nuI],o=u.dv;u.dv=n;if(EX.delete(o))EX.add(n);PL.forEach(p=>{p.order=p.order.map(x=>x==o?n:x)});CT.forEach(g=>{g.units=g.units.map(x=>x==o?n:x);g.got=(g.got||[]).map(x=>x==o?n:x)});u.kenh=k;u.kv=v;u.lh=lh;u.tt=tt;DB.forEach(r=>{if(r.dv==o)r.dv=n});if($('dv').value.trim().toLowerCase()==o.toLowerCase()){$('dv').value=n;$('lh').value=lh;$('tt').value=tt;ttCol()}}
+ else{const nu={dv:n,kenh:k,kv:v};if(lh)nu.lh=lh;if(tt)nu.tt=tt;U.push(nu);$('dv').value=n;$('lh').value=lh;$('tt').value=tt;fU=n;ttCol()}
  persist();$('nu').classList.add('hide');if(!$('um').classList.contains('hide'))uList();render();if(cb)cb()}
 
 /* ---- quản lý kênh ---- */
