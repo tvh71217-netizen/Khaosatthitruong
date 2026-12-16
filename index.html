@@ -68,7 +68,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .am{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .amsep{flex:0 0 100%;width:100%;height:0;border:0;border-top:1px solid var(--bd);margin:2px 0}
 .am button.ab,.ar .ab{border:1px solid var(--bd);background:var(--bg);color:var(--c2);border-radius:16px;padding:6px 12px;font-size:13px;margin:0}
-.ar{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ar .ab{flex:1;text-align:left}.ar .ax{border:0;background:none;color:var(--red);font-size:13px;padding:6px}
+.ar{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ar .ab{flex:1;text-align:left}.amw{width:100%;margin-bottom:6px}.amw .ab{width:100%;text-align:left}.ar .amw{flex:1;min-width:0;margin:0}
+.ams{display:flex;align-items:center;gap:8px;padding:0 6px}.ams input{flex:1;min-width:0;height:28px;margin:0;padding:0;border:0;background:none;accent-color:var(--c2)}.ams span{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ar .aa{border:0;background:none;color:var(--c2);font-size:13px;padding:6px;margin:0;width:auto;white-space:nowrap}.ar .aa.on{color:var(--red);font-weight:700}
+.ar .ax{border:0;background:none;color:var(--red);font-size:13px;padding:6px}
 .btn.rec{background:var(--red);animation:rc 1.2s infinite}@keyframes rc{50%{opacity:.7}}
 .p2{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0}.p2::-webkit-scrollbar{display:none}
 .p2 .pi{flex:0 0 100%;min-width:0;display:flex;align-items:center;gap:8px;scroll-snap-align:start}.p2 .hint{flex:0 0 auto;color:var(--bd);font-size:18px;line-height:1;padding-left:4px}
@@ -606,20 +609,21 @@ function amDB(){return _adb||(_adb=new Promise((ok,no)=>{try{const q=indexedDB.o
 function amTx(m,fn){return amDB().then(db=>new Promise((ok,no)=>{const t=db.transaction('a',m),r=fn(t.objectStore('a'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}))}
 const amPut=(id,v)=>amTx('readwrite',s=>s.put(v,id)),amGet=id=>amTx('readonly',s=>s.get(id)),amDel=id=>amTx('readwrite',s=>s.delete(id)),amKeys=()=>amTx('readonly',s=>s.getAllKeys());
 function amGC(){amKeys().then(ks=>{const u=new Set();DB.forEach(r=>(r.am||[]).forEach(a=>u.add(a.id)));AR.forEach(a=>u.add(a.id));if(REC)u.add(REC.id);PEND.forEach(x=>u.add(x));(ks||[]).forEach(k=>{if(!u.has(k))amDel(k)})}).catch(()=>{})}
-const amBtn=(a,i)=>`<button class="ab" data-id="${eA(a.id)}" onclick="amPlay('${eA(a.id)}',this)">▶ Ghi âm ${i+1}${fmtT(a.dur)}${a.ts?' · '+(d=>p2(d.getHours())+':'+p2(d.getMinutes())+' '+p2(d.getDate())+'/'+p2(d.getMonth()+1))(new Date(a.ts)):''}</button>`;
+const amClock=t=>{t=Math.floor(t||0);return Math.floor(t/60)+':'+p2(t%60)};
+const amBtn=(a,i)=>`<div class="amw" data-id="${eA(a.id)}" data-dur="${+a.dur||0}" onclick="event.stopPropagation()"><button class="ab" data-id="${eA(a.id)}" onclick="amPlay('${eA(a.id)}',this)">▶ Ghi âm ${i+1}${fmtT(a.dur)}${a.ts?' · '+(d=>p2(d.getHours())+':'+p2(d.getMinutes())+' '+p2(d.getDate())+'/'+p2(d.getMonth()+1))(new Date(a.ts)):''}</button><div class="ams" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation()"><input type="range" min="0" max="${+a.dur||1}" step="0.1" value="0" aria-label="Thời gian phát" oninput="amSeek('${eA(a.id)}',this)"><span>0:00 / ${amClock(a.dur)}</span></div></div>`;
 const amBox=(P,S)=>{let k=0;const b=a=>amBtn(a,k++);return P.length||S.length?`<div class="am">${P.map(b).join('')}${P.length&&S.length?'<hr class="amsep">':''}${S.map(b).join('')}</div>`:''};
 function amH(r){const L=r.am||[];return amBox(L.filter(a=>a.pl),L.filter(a=>!a.pl))}
 const amPlanRow=(r,d)=>{const L=r?r.am||[]:[];return amBox(L.filter(a=>a.pl).concat(AR.filter(a=>a.dv==d&&a.ngay==PD)),L.filter(a=>!a.pl))};
 const amT=d=>{const L=AR.filter(a=>a.dv==d&&a.ngay==PD);return L.length?`<div class="am">${L.map(amBtn).join('')}</div>`:''};
 function amForm(){const e=$('amf');if(!e)return;const cd=$('dv').value.trim(),cn=$('ngay').value,er=edit?DB.find(x=>x.id==edit):null;AMRL=[];(er?[er]:amDraft(cd,cn)).forEach(r=>(r.am||[]).forEach((a,j)=>AMRL.push([r,j,a])));
  const P=[],S=[];AMRL.forEach((x,i)=>(x[2].pl?P:S).push([x[2],`amRmR(${i})`]));AR.forEach((a,i)=>{if(!a.dv)S.push([a,`amRm(${i})`]);else if(a.dv==cd&&a.ngay==cn)P.push([a,`amRm(${i})`])});
- let k=0;const row=x=>`<div class="ar">${amBtn(x[0],k++)}<button class="ax" onclick="${x[1]}">Xoá</button></div>`;
+ let k=0;const row=x=>`<div class="ar">${amBtn(x[0],k++)}${REC&&REC.add==x[0].id?'<button class="aa on" onclick="amStop()">⏹ Dừng</button>':`<button class="aa" onclick="amStart(null,'${eA(x[0].id)}')">+ Ghi thêm</button>`}<button class="ax" onclick="${x[1]}">Xoá</button></div>`;
  e.innerHTML=P.map(row).join('')+(P.length&&S.length?'<hr class="amsep">':'')+S.map(row).join('')+
   (REC?`<button class="btn rec" onclick="amStop()">⏹ Dừng ghi âm · <span id="amt">0:00</span></button>`:`<button class="btn s" onclick="amStart()">${MIC} Ghi âm mới</button>`)+(AMERR?`<small class="no" style="display:block;margin-top:6px">${eA(AMERR)}</small>`:'')}
-async function amStart(pl){if(REC)return;AMP=pl||null;
+async function amStart(pl,add){if(REC){toast('Đang ghi âm, hãy dừng trước');return}if(add&&PEND.has(add)){toast('Đang lưu, chờ chút');return}AMP=pl||null;
  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){amFail('App đang mở file này không cho truy cập micro (thiếu getUserMedia'+(window.isSecureContext?'':', trang không ở chế độ https')+'). Hãy mở file bằng Safari (lưu ý dữ liệu trong Safari tách riêng với app này).');return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});
-  const R={st,ch:[],t0:Date.now(),id:'a'+Date.now()+Math.random().toString(36).slice(2,6),keep:true,plan:AMP};let mr;
+  const R={st,ch:[],t0:Date.now(),id:'a'+Date.now()+Math.random().toString(36).slice(2,6),keep:true,plan:AMP,add:add||null};let mr;
   if(window.MediaRecorder){const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
    mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);mr.ondataavailable=e=>{if(e.data&&e.data.size)R.ch.push(e.data)}}
   else{R.wav=true;mr=amWav(st,R)}
@@ -644,23 +648,45 @@ function amAbort(){if(REC){REC.keep=false;try{REC.mr.stop()}catch(e){amDone(REC)
 function amDone(R){clearInterval(R.iv);try{R.st.getTracks().forEach(t=>t.stop())}catch(e){}if(REC===R)REC=null;
  if(!R.keep){amForm();amPR();return}
  const b=new Blob(R.ch,{type:R.mr.mimeType||'audio/mp4'});if(!b.size){amForm();amPR();toast('Không ghi được âm thanh');return}
- amSave(b,(Date.now()-R.t0)/1000,R.plan)}
+ const dur=(Date.now()-R.t0)/1000;if(R.add)amAppend(R.add,b,dur);else amSave(b,dur,R.plan)}
 function amSave(b,dur,pl){const id='a'+Date.now()+Math.random().toString(36).slice(2,6),d=Math.round(dur||0);PEND.add(id);
  if(pl){b.arrayBuffer().then(buf=>amPut(id,{buf,type:b.type})).then(()=>{PEND.delete(id);AR.push({id,dur:d,ts:Date.now(),dv:pl.dv,ngay:pl.ngay});persist();amForm();render();toast('Đã ghi âm cho '+pl.dv)}).catch(()=>{PEND.delete(id);amPR();toast('Không lưu được ghi âm (bộ nhớ trình duyệt)')});return}
  AR.push({id,dur:d,ts:Date.now()});amForm();
  b.arrayBuffer().then(buf=>amPut(id,{buf,type:b.type})).then(()=>{PEND.delete(id);persist();toast('Đã ghi âm')}).catch(()=>{PEND.delete(id);AR=AR.filter(a=>a.id!=id);amForm();toast('Không lưu được ghi âm (bộ nhớ trình duyệt)')})}
+function amWavBuf(parts,rate){const n=parts.reduce((t,p)=>t+p.length,0),buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ let o=44;parts.forEach(p=>{for(let i=0;i<p.length;i++){const x=Math.max(-1,Math.min(1,p[i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}});return buf}
+function amDecode(buf){const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new C(1,1,22050);return new Promise((ok,no)=>{const p=c.decodeAudioData(buf,ok,no);if(p&&p.catch)p.catch(no)})}
+async function amAppend(id,b,dur){PEND.add(id);if(AU&&AU.id==id)amStopPlay();amForm();toast('Đang ghép ghi âm…');
+ try{const old=await amGet(id);if(!old||!(AR.some(a=>a.id==id)||DB.some(r=>(r.am||[]).some(a=>a.id==id))))throw new Error('x');
+  const x=await amDecode(old.buf.slice(0)),y=await amDecode(await b.arrayBuffer());
+  await amPut(id,{buf:amWavBuf([x.getChannelData(0),y.getChannelData(0)],x.sampleRate),type:'audio/wav'});
+  const d=Math.round(x.duration+y.duration),up=a=>{if(a.id==id)a.dur=d};AR.forEach(up);DB.forEach(r=>(r.am||[]).forEach(up));
+  PEND.delete(id);persist();amForm();render();toast('Đã ghi thêm')}
+ catch(e){PEND.delete(id);amSave(b,dur);toast('Không ghép được, đoạn mới được lưu thành file riêng',5000)}}
 function amP(oi,ki){const p=pOf(RG[ki]);if(!p||!p.order[oi])return;const d=p.order[oi];
  if(REC){if(REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD)amStop();else toast('Đang ghi âm ở nơi khác, hãy dừng trước');return}
  amStart({dv:d,ngay:PD})}
 function amRmR(i){const x=AMRL[i];if(!x)return;const r=x[0],a=x[2];if(AU&&AU.id==a.id)amStopPlay();r.am=(r.am||[]).filter(y=>y!==a);if(!edit&&!r.am.length)DB=DB.filter(y=>y!==r);persist();amForm();render()}
 function amRm(i){const a=AR[i];if(!a)return;if(AU&&AU.id==a.id)amStopPlay();AR.splice(i,1);amForm();persist()}
-function amStopPlay(){if(AU){try{AU.a.pause()}catch(e){}URL.revokeObjectURL(AU.url);if(AU.b&&AU.b.isConnected)AU.b.textContent=AU.l;AU=null}}
-async function amPlay(id,b){if(AU&&AU.id==id){amStopPlay();return}amStopPlay();
- try{const v=await amGet(id);if(!v){toast('Không tìm thấy file ghi âm');return}
-  const url=URL.createObjectURL(new Blob([v.buf],{type:v.type||'audio/mp4'})),a=new Audio(url);
-  AU={a,id,b,url,l:b.textContent};b.textContent='⏸ Đang phát… (chạm để dừng)';
-  a.onended=amStopPlay;a.onerror=()=>{amStopPlay();toast('Không phát được ghi âm')};await a.play()
- }catch(e){amStopPlay();toast('Không phát được ghi âm')}}
+function amDur(w){const d=AU&&AU.id==w.dataset.id?AU.a.duration:0;return isFinite(d)&&d>0?d:+w.dataset.dur||1}
+function amSync(){document.querySelectorAll('.amw').forEach(w=>{const on=AU&&AU.id==w.dataset.id,b=w.querySelector('.ab'),r=w.querySelector('input'),d=amDur(w),t=on?(AU.seek!=null?AU.seek:AU.a.currentTime):0;
+ if(!b.dataset.l)b.dataset.l=b.textContent;const l=on&&!AU.a.paused?b.dataset.l.replace('▶','⏸'):b.dataset.l;if(b.textContent!=l)b.textContent=l;
+ r.max=d;r.value=t;w.querySelector('span').textContent=amClock(t)+' / '+amClock(on?d:+w.dataset.dur)})}
+function amStopPlay(){if(AU){clearInterval(AU.iv);try{AU.a.pause()}catch(e){}URL.revokeObjectURL(AU.url);AU=null;amSync()}}
+async function amLoad(id){if(AU&&AU.id==id)return AU;amStopPlay();
+ const v=await amGet(id);if(!v){toast('Không tìm thấy file ghi âm');return null}
+ if(AU&&AU.id==id)return AU;amStopPlay();
+ const url=URL.createObjectURL(new Blob([v.buf],{type:v.type||'audio/mp4'})),a=new Audio(url),P={a,id,url,seek:null};
+ AU=P;P.iv=setInterval(amSync,200);
+ a.onloadedmetadata=()=>{if(P.seek!=null){a.currentTime=P.seek;P.seek=null}};
+ a.onended=amStopPlay;a.onerror=()=>{amStopPlay();toast('Không phát được ghi âm')};return P}
+async function amPlay(id){
+ try{const P=await amLoad(id);if(!P)return;if(P.a.paused)await P.a.play();else P.a.pause();amSync()}
+ catch(e){amStopPlay();toast('Không phát được ghi âm')}}
+async function amSeek(id,r){const t=+r.value;
+ try{const P=await amLoad(id);if(!P)return;if(P.a.readyState>0)P.a.currentTime=t;else P.seek=t;amSync()}
+ catch(e){toast('Không tua được ghi âm')}}
 
 /* ---- sao lưu / khôi phục (gồm cả ghi âm) ---- */
 const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
