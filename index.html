@@ -667,8 +667,8 @@ async function amAppend(id,b,dur){PEND.add(id);if(AU&&AU.id==id)amStopPlay();amF
 function amP(oi,ki){const p=pOf(RG[ki]);if(!p||!p.order[oi])return;const d=p.order[oi];
  if(REC){if(REC.plan&&REC.plan.dv==d&&REC.plan.ngay==PD)amStop();else toast('Đang ghi âm ở nơi khác, hãy dừng trước');return}
  amStart({dv:d,ngay:PD})}
-function amRmR(i){const x=AMRL[i];if(!x)return;const r=x[0],a=x[2];if(AU&&AU.id==a.id)amStopPlay();r.am=(r.am||[]).filter(y=>y!==a);if(!edit&&!r.am.length)DB=DB.filter(y=>y!==r);persist();amForm();render()}
-function amRm(i){const a=AR[i];if(!a)return;if(AU&&AU.id==a.id)amStopPlay();AR.splice(i,1);amForm();persist()}
+function amRmR(i){const x=AMRL[i];if(!x)return;const r=x[0],a=x[2];if(!confirm('Xoá đoạn ghi âm này? Xoá rồi không lấy lại được.'))return;if(AU&&AU.id==a.id)amStopPlay();r.am=(r.am||[]).filter(y=>y!==a);if(!edit&&!r.am.length)DB=DB.filter(y=>y!==r);persist();amForm();render()}
+function amRm(i){const a=AR[i];if(!a)return;if(!confirm('Xoá đoạn ghi âm này? Xoá rồi không lấy lại được.'))return;if(AU&&AU.id==a.id)amStopPlay();AR.splice(i,1);amForm();persist()}
 function amDur(w){const d=AU&&AU.id==w.dataset.id?AU.a.duration:0;return isFinite(d)&&d>0?d:+w.dataset.dur||1}
 function amSync(){document.querySelectorAll('.amw').forEach(w=>{const on=AU&&AU.id==w.dataset.id,b=w.querySelector('.ab'),r=w.querySelector('input'),d=amDur(w),t=on?(AU.seek!=null?AU.seek:AU.a.currentTime):0;
  if(!b.dataset.l)b.dataset.l=b.textContent;const l=on&&!AU.a.paused?b.dataset.l.replace('▶','⏸'):b.dataset.l;if(b.textContent!=l)b.textContent=l;
