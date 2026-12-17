@@ -68,7 +68,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .am{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .amsep{flex:0 0 100%;width:100%;height:0;border:0;border-top:1px solid var(--bd);margin:2px 0}
 .am button.ab,.ar .ab{border:1px solid var(--bd);background:var(--bg);color:var(--c2);border-radius:16px;padding:6px 12px;font-size:13px;margin:0}
-.ar{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ar .ab{flex:1;text-align:left}.amw{width:100%;margin-bottom:6px}.amw .ab{width:100%;text-align:left}.ar .amw{flex:1;min-width:0;margin:0}
+.ar{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ar .ab{flex:1;text-align:left}#amd{margin-top:10px;border:1px solid var(--bd);border-radius:12px;padding:0 10px}#amd summary{cursor:pointer;font-weight:700;padding:12px 2px}#amd[open] summary{margin-bottom:6px}
+.amw{width:100%;margin-bottom:6px}.amw .ab{width:100%;text-align:left}.ar .amw{flex:1;min-width:0;margin:0}
 .ams{display:flex;align-items:center;gap:8px;padding:0 6px}.ams input{flex:1;min-width:0;height:28px;margin:0;padding:0;border:0;background:none;accent-color:var(--c2)}.ams span{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ar .aa{border:0;background:none;color:var(--c2);font-size:13px;padding:6px;margin:0;width:auto;white-space:nowrap}.ar .aa.on{color:var(--red);font-weight:700}
 .ar .ax{border:0;background:none;color:var(--red);font-size:13px;padding:6px}
@@ -102,10 +103,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 <label>Ngày khảo sát</label><input id="ngay" type="date">
 <label>Ghi chú</label><textarea id="gc" rows="3" placeholder="Giá bán, đối thủ, nhu cầu nhập hàng"></textarea>
 <label>Ảnh hiện trường (không bắt buộc)</label><div class="ph" id="ph"></div>
-<label>Ghi âm (lưu riêng)</label><div id="amf"></div>
 <small id="gh" class="no" style="display:block;margin-top:6px"></small>
 <button class="btn" id="save" onclick="save()">Thêm</button>
 <button class="btn s hide" id="cancel" onclick="cancelEdit()">Huỷ sửa</button>
+<div id="amf"></div>
 <button class="btn s hide" id="delu" style="color:var(--red);border-color:var(--red)" onclick="uDelHere()">Xoá hoàn toàn đơn vị này</button>
 </div>
 <div class="card"><b>Lịch sử theo ngày</b><div id="hd" style="margin-top:6px"></div></div>
@@ -602,7 +603,7 @@ function impGo(){impPrev();if(!IMP.length){toast('Chưa có dữ liệu để nh
  toast('Đã nhập '+nu+' đơn vị mới'+(up?', cập nhật '+up:'')+', '+nl+' lượt khảo sát')}
 
 /* ---- ghi âm (lưu trong IndexedDB, mỗi lượt khảo sát giữ danh sách r.am=[{id,dur}]) ---- */
-let AR=LS('kstt_a',[]),REC=null,AU=null,_adb=null,AMP=null,PEND=new Set(),AMERR='';
+let AR=LS('kstt_a',[]),REC=null,AU=null,_adb=null,AMP=null,PEND=new Set(),AMERR='',AMO=false;
 const amPR=()=>{if(!$('p3').classList.contains('hide'))plan()};
 const fmtT=t=>{t=Math.round(t||0);return t>0?' · '+Math.floor(t/60)+':'+p2(t%60):''};
 function amDB(){return _adb||(_adb=new Promise((ok,no)=>{try{const q=indexedDB.open('kstt_am',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}}))}
@@ -618,8 +619,9 @@ const amT=d=>{const L=AR.filter(a=>a.dv==d&&a.ngay==PD);return L.length?`<div cl
 function amForm(){const e=$('amf');if(!e)return;const cd=$('dv').value.trim(),cn=$('ngay').value,er=edit?DB.find(x=>x.id==edit):null;AMRL=[];(er?[er]:amDraft(cd,cn)).forEach(r=>(r.am||[]).forEach((a,j)=>AMRL.push([r,j,a])));
  const P=[],S=[];AMRL.forEach((x,i)=>(x[2].pl?P:S).push([x[2],`amRmR(${i})`]));AR.forEach((a,i)=>{if(!a.dv)S.push([a,`amRm(${i})`]);else if(a.dv==cd&&a.ngay==cn)P.push([a,`amRm(${i})`])});
  let k=0;const row=x=>`<div class="ar">${amBtn(x[0],k++)}${REC&&REC.add==x[0].id?'<button class="aa on" onclick="amStop()">⏹ Dừng</button>':`<button class="aa" onclick="amStart(null,'${eA(x[0].id)}')">+ Ghi thêm</button>`}<button class="ax" onclick="${x[1]}">Xoá</button></div>`;
- e.innerHTML=P.map(row).join('')+(P.length&&S.length?'<hr class="amsep">':'')+S.map(row).join('')+
-  (REC?`<button class="btn rec" onclick="amStop()">⏹ Dừng ghi âm · <span id="amt">0:00</span></button>`:`<button class="btn s" onclick="amStart()">${MIC} Ghi âm mới</button>`)+(AMERR?`<small class="no" style="display:block;margin-top:6px">${eA(AMERR)}</small>`:'')}
+ const n=P.length+S.length;
+ e.innerHTML=(REC?`<button class="btn rec" onclick="amStop()">⏹ Dừng ghi âm · <span id="amt">0:00</span></button>`:`<button class="btn s" onclick="amStart()">${MIC} Ghi âm mới</button>`)+(AMERR?`<small class="no" style="display:block;margin-top:6px">${eA(AMERR)}</small>`:'')+(n?`<details id="amd"${AMO?' open':''} ontoggle="AMO=this.open"><summary>Ghi âm (${n})</summary>${P.map(row).join('')+(P.length&&S.length?'<hr class="amsep">':'')+S.map(row).join('')}</details>`:'');
+ amSync()}
 async function amStart(pl,add){if(REC){toast('Đang ghi âm, hãy dừng trước');return}if(add&&PEND.has(add)){toast('Đang lưu, chờ chút');return}AMP=pl||null;
  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){amFail('App đang mở file này không cho truy cập micro (thiếu getUserMedia'+(window.isSecureContext?'':', trang không ở chế độ https')+'). Hãy mở file bằng Safari (lưu ý dữ liệu trong Safari tách riêng với app này).');return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});
